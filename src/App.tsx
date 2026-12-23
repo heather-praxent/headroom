@@ -1,122 +1,119 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useState, useEffect, useCallback } from 'react'
+import { Scene } from './components/Scene'
+import { InputForm } from './components/InputForm'
+import { LifeEventChips } from './components/LifeEventChips'
+import { Breakdown } from './components/Breakdown'
+import { calcComfort, calcLenderMax, type LifeEventFlags } from './lib/calculator'
+import type { AppInputs } from './types'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const DEFAULT_INPUTS: AppInputs = {
+  takeHome: '',
+  annualIncome: '',
+  debt: '',
+  downPayment: '',
+  expenses: '',
+  stateCode: '',
 }
 
-export default App
+const DEFAULT_EVENTS: LifeEventFlags = {
+  taxInsuranceIncrease: false,
+  homeRepair: false,
+  carRepair: false,
+  fewerHours: false,
+}
+
+const FALLBACK_RATE = 7.0
+
+export default function App() {
+  const [inputs, setInputs] = useState<AppInputs>(DEFAULT_INPUTS)
+  const [events, setEvents] = useState<LifeEventFlags>(DEFAULT_EVENTS)
+  const [rate, setRate] = useState(FALLBACK_RATE)
+  const [rateSource, setRateSource] = useState<'live' | 'cached' | 'fallback'>('fallback')
+
+  // Fetch live rate on mount
+  useEffect(() => {
+    fetch('/api/rate')
+      .then(r => r.json())
+      .then(data => {
+        if (typeof data.rate === 'number') {
+          setRate(data.rate)
+          setRateSource(data.source)
+        }
+      })
+      .catch(() => {/* keep fallback */})
+  }, [])
+
+  const handleInputChange = useCallback((field: keyof AppInputs, value: string) => {
+    setInputs(prev => ({ ...prev, [field]: value }))
+  }, [])
+
+  const handleEventToggle = useCallback((event: keyof LifeEventFlags) => {
+    setEvents(prev => ({ ...prev, [event]: !prev[event] }))
+  }, [])
+
+  // Parse inputs to numbers for calculator
+  const parsed = {
+    takeHome: parseFloat(inputs.takeHome.replace(/[$,]/g, '')) || 0,
+    debt: parseFloat(inputs.debt.replace(/[$,]/g, '')) || 0,
+    downPayment: parseFloat(inputs.downPayment.replace(/[$,]/g, '')) || 0,
+    expenses: parseFloat(inputs.expenses.replace(/[$,]/g, '')) || 0,
+    annualRate: rate / 100,
+    stateCode: inputs.stateCode || 'DEFAULT',
+  }
+
+  const hasRequiredInputs = parsed.takeHome > 0 && inputs.stateCode !== ''
+
+  const comfort = hasRequiredInputs
+    ? calcComfort(parsed, events)
+    : null
+
+  const lender = hasRequiredInputs
+    ? calcLenderMax(parsed, events)
+    : null
+
+  return (
+    <div className="app">
+      <header className="page-header">
+        <h1 className="page-header__title">Headroom</h1>
+        <p className="page-header__sub">How much home can you comfortably afford?</p>
+      </header>
+
+      <Scene
+        comfort={comfort}
+        lender={lender}
+        takeHome={parsed.takeHome}
+        rate={rate}
+        rateSource={rateSource}
+      />
+
+      <main className="main-content">
+        <InputForm
+          inputs={inputs}
+          onChange={handleInputChange}
+        />
+
+        <LifeEventChips
+          events={events}
+          onToggle={handleEventToggle}
+        />
+
+        {comfort && lender && (
+          <Breakdown
+            comfort={comfort}
+            debt={parsed.debt}
+            expenses={parsed.expenses}
+            takeHome={parsed.takeHome}
+            events={events}
+          />
+        )}
+      </main>
+
+      <footer className="disclaimer" role="contentinfo">
+        This tool is for educational purposes only and does not constitute financial advice.
+        Estimates use simplified assumptions. Consult a licensed financial advisor before
+        making housing decisions.
+      </footer>
+    </div>
+  )
+}
