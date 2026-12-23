@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fires on Stop — logs the assistant reply and any decisions detected.
 
-LOG_DIR="/Users/hpilkington/Desktop/Kiro/headroom-assignment/docs/ai-collaboration"
+LOG_DIR="/Users/hpilkington/Desktop/Kiro/headroom-assignment/headroom/docs/ai-collaboration"
 LOG_FILE="$LOG_DIR/session-log.md"
 DECISIONS_FILE="$LOG_DIR/decisions.md"
 

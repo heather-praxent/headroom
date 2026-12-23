@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fires on UserPromptSubmit — logs every user message with a timestamp.
 
-LOG_DIR="/Users/hpilkington/Desktop/Kiro/headroom-assignment/docs/ai-collaboration"
+LOG_DIR="/Users/hpilkington/Desktop/Kiro/headroom-assignment/headroom/docs/ai-collaboration"
 LOG_FILE="$LOG_DIR/session-log.md"
 
 mkdir -p "$LOG_DIR"
