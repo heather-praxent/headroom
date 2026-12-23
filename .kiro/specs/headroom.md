@@ -68,7 +68,7 @@
 - Down payment saved (defaults to $0)
 - Monthly non-housing expenses (defaults to $0)
 
-**HA-17** All currency inputs shall format consistently on blur: dollar sign prefix, comma-separated thousands, no decimals (e.g. `$5,330`). Raw numeric typing is accepted while the field is focused.
+**HA-17** All currency inputs shall format consistently on blur: dollar sign prefix, comma-separated thousands, no decimals (e.g. `$5,330`). The app rounds all entered values to the nearest whole dollar. Cents are intentionally excluded — this is a planning tool, not a transaction form, and sub-dollar precision does not meaningfully affect the calculation. Raw numeric typing is accepted while the field is focused; the formatted display is applied on blur.
 
 **HA-18** No sliders. All inputs are text fields. If a range-style visual is added in a future iteration, a paired text input is mandatory alongside it.
 
