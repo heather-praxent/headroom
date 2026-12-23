@@ -19,7 +19,7 @@
 
 **HA-01** The system shall display a comfortable home price — the maximum home price the user can afford while maintaining a 20% monthly take-home buffer after all fixed costs.
 
-**HA-02** The system shall display a lender maximum — the maximum home price a lender would likely approve using a 43% DTI (debt-to-income) threshold.
+**HA-02** The system shall display a lender maximum — the maximum home price a lender would likely approve using a 43% DTI (debt-to-income) threshold applied to monthly take-home pay. Because gross income is an optional field, the system uses take-home pay as a DTI proxy. This produces a conservative lender estimate — lower than a real lender's figure, which uses gross income. The system shall note this limitation where the lender maximum is displayed.
 
 **HA-03** When the comfortable home price and lender maximum are both calculated, the system shall display the gap between them in plain language adjacent to the two numbers (e.g. "A lender might approve $338,000. That's $32,000 more than your month has room for.").
 
@@ -148,6 +148,12 @@ Feature: Lender maximum
     When the calculator runs
     Then the gap text shall read "Your comfort level exceeds what a lender would typically approve. That's a solid position."
     And no negative gap amount shall be displayed
+
+  Scenario: Lender maximum uses take-home as DTI proxy
+    Given the user has not entered an annual income
+    When the lender maximum is calculated
+    Then the system shall apply 43% DTI to monthly take-home pay
+    And the displayed lender maximum shall carry a note that actual lender approval uses gross income
 ```
 
 ### Feature: Mortgage payment calculation
@@ -652,4 +658,4 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | Whole dollars only, no cents | Planning tool, not a transaction form; sub-dollar precision does not affect the calculation and adds input friction |
 | Annual income optional | Field is contextual only; requiring it adds friction without contributing to the calculation |
 | State as dropdown | Eliminates invalid input, removes validation logic, faster on mobile |
-| US only | Tax rates, insurance averages, DTI conventions, and rate data are all US-specific; global support would require a different data model |
+| DTI proxy: take-home instead of gross income | Gross income is optional; take-home is required and always available. Using take-home makes the lender estimate conservative (lower than a real lender's figure). This is the safer direction for a planning tool — it never overstates borrowing capacity. The limitation is disclosed in the UI and README. |
