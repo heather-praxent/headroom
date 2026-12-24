@@ -540,6 +540,19 @@ body {
   line-height: 1.6;
   border-top: 1px solid var(--border);
   margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.disclaimer a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.disclaimer a:hover {
+  color: var(--text);
 }
 
 @media (max-width: 600px) {
