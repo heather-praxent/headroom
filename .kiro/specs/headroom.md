@@ -78,7 +78,7 @@
 
 **HA-19** The system shall be built with Vite + React + TypeScript. All loan calculation logic shall live in typed TypeScript modules under `src/lib/`. The system shall not depend on an external UI component library; all components shall use plain CSS and React state.
 
-**HA-20** While the viewport width is below 520px, the system shall: stack inputs to a single column, reduce the scene height to 200px, and display the scene above the input form without overlap.
+**HA-20** While the viewport width is below 600px, the system shall: stack inputs to a single column, reduce the scene height to 240px (210px below 400px), and display the scene above the input form without overlap.
 
 **HA-21** The system shall store the FRED API key as a Vercel environment variable (`FRED_API_KEY`) and never commit it to source. A Vercel serverless function at `/api/rate` shall fetch and return the current rate. The client shall never call FRED directly.
 
