@@ -11,9 +11,11 @@ import {
   calcLenderMax,
   applyLifeEvents,
   solveHomePrice,
+  calcTotalMonthly,
   type CalculatorInputs,
   type LifeEventFlags,
 } from '../calculator'
+import { getStateData } from '../../data/stateLookup'
 
 // ─── Base inputs used across multiple tests ───────────────────────────────────
 
@@ -251,5 +253,119 @@ describe('applyLifeEvents', () => {
   it('car repair alone adds $180', () => {
     const result = applyLifeEvents(BASE_INPUTS, { ...NO_EVENTS, carRepair: true })
     expect(result.lifeEventCost).toBe(180)
+  })
+})
+
+// ─── GAP 1: solver precision ──────────────────────────────────────────────────
+
+describe('solveHomePrice — precision', () => {
+  it('solved price never produces a monthly cost above the input budget', () => {
+    // The solver uses Math.floor(lo), so the actual cost is always ≤ budget.
+    // It may be slightly under due to flooring, but must never exceed it.
+    const budget = 1500
+    const solverInputs = { downPayment: 40_000, annualRate: 0.07, stateCode: 'TX' }
+    const price = solveHomePrice(budget, solverInputs)
+    if (price > 0) {
+      const actual = calcTotalMonthly(price, solverInputs)
+      expect(actual).toBeLessThanOrEqual(budget)
+      // Also confirm it doesn't undershoot by more than $20 (one step at floor rounding)
+      expect(actual).toBeGreaterThan(budget - 20)
+    }
+  })
+
+  it('solved price for a larger budget never exceeds the budget', () => {
+    const budget = 2800
+    const solverInputs = { downPayment: 80_000, annualRate: 0.065, stateCode: 'CA' }
+    const price = solveHomePrice(budget, solverInputs)
+    if (price > 0) {
+      const actual = calcTotalMonthly(price, solverInputs)
+      expect(actual).toBeLessThanOrEqual(budget)
+      expect(actual).toBeGreaterThan(budget - 20)
+    }
+  })
+})
+
+// ─── GAP 2: calcComfort with life events wired through ───────────────────────
+
+describe('calcComfort — life events lower the comfort price end-to-end', () => {
+  it('comfort price is lower with flat-cost events than without', () => {
+    const noEvents = calcComfort(BASE_INPUTS, NO_EVENTS)
+    const withEvents = calcComfort(BASE_INPUTS, {
+      ...NO_EVENTS,
+      taxInsuranceIncrease: true,
+      homeRepair: true,
+    })
+    expect(withEvents.comfortPrice).toBeLessThan(noEvents.comfortPrice)
+  })
+
+  it('comfort price is lower with fewer-hours event than without', () => {
+    const noEvents = calcComfort(BASE_INPUTS, NO_EVENTS)
+    const withFewerHours = calcComfort(BASE_INPUTS, { ...NO_EVENTS, fewerHours: true })
+    expect(withFewerHours.comfortPrice).toBeLessThan(noEvents.comfortPrice)
+  })
+
+  it('leftover does not go negative when all events are active', () => {
+    const result = calcComfort(BASE_INPUTS, {
+      taxInsuranceIncrease: true,
+      homeRepair: true,
+      carRepair: true,
+      fewerHours: true,
+    })
+    expect(result.leftover).toBeGreaterThanOrEqual(0)
+  })
+
+  it('lender price is lower with fewer-hours event applied', () => {
+    const noEvents = calcLenderMax(BASE_INPUTS, NO_EVENTS)
+    const withFewerHours = calcLenderMax(BASE_INPUTS, { ...NO_EVENTS, fewerHours: true })
+    expect(withFewerHours.lenderPrice).toBeLessThan(noEvents.lenderPrice)
+  })
+})
+
+// ─── GAP 3: state lookup spot checks ─────────────────────────────────────────
+
+describe('getStateData — state lookup', () => {
+  it('TX returns valid tax rate and insurance', () => {
+    const data = getStateData('TX')
+    expect(data.taxRate).toBeGreaterThan(0)
+    expect(data.monthlyInsurance).toBeGreaterThan(0)
+  })
+
+  it('CA returns valid tax rate and insurance', () => {
+    const data = getStateData('CA')
+    expect(data.taxRate).toBeGreaterThan(0)
+    expect(data.monthlyInsurance).toBeGreaterThan(0)
+  })
+
+  it('FL returns valid tax rate and insurance', () => {
+    const data = getStateData('FL')
+    expect(data.taxRate).toBeGreaterThan(0)
+    expect(data.monthlyInsurance).toBeGreaterThan(0)
+  })
+
+  it('unknown state code falls back to DEFAULT', () => {
+    const data = getStateData('ZZ')
+    const def = getStateData('DEFAULT')
+    expect(data.taxRate).toBe(def.taxRate)
+    expect(data.monthlyInsurance).toBe(def.monthlyInsurance)
+  })
+
+  it('DEFAULT entry itself returns valid values', () => {
+    const data = getStateData('DEFAULT')
+    expect(data.taxRate).toBeGreaterThan(0)
+    expect(data.monthlyInsurance).toBeGreaterThan(0)
+  })
+
+  it('all 50 states + DC return positive taxRate and monthlyInsurance', () => {
+    const stateCodes = [
+      'AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL',
+      'IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE',
+      'NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD',
+      'TN','TX','UT','VT','VA','WA','WV','WI','WY',
+    ]
+    for (const code of stateCodes) {
+      const data = getStateData(code)
+      expect(data.taxRate, `${code} taxRate`).toBeGreaterThan(0)
+      expect(data.monthlyInsurance, `${code} monthlyInsurance`).toBeGreaterThan(0)
+    }
   })
 })
