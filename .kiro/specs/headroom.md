@@ -84,7 +84,7 @@
 
 **HA-22** The system shall be deployable to Vercel. The `/api/rate` serverless function shall implement the fallback chain: live FRED fetch → in-memory cached result → hardcoded default of 7.0%. The function shall return `{ rate: number, source: "live" | "cached" | "fallback" }`.
 
-**HA-23** The system shall be keyboard-navigable. All interactive elements (inputs, state dropdown, life-event chips, tooltip trigger) shall be reachable and operable via keyboard.
+**HA-23** The system shall be keyboard-navigable. All interactive elements (inputs, state dropdown, life-event chips, tooltip trigger) shall be reachable and operable via keyboard. All interactive elements shall display a visible `:focus-visible` outline. The system shall meet WCAG 2.1 AA colour contrast requirements: all text colours shall achieve a minimum contrast ratio of 4.5:1 against their background (3:1 for large text and UI components). Zone indicator colours (comfortable, tight, too much) and placeholder text shall also meet 4.5:1.
 
 ---
 

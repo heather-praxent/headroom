@@ -14,8 +14,8 @@
   --accent:      #7a5c3a;
   --accent-hover:#5e4428;
   --focus:       #4466cc;
-  --ok:          #4a8a5a;
-  --warn:        #b08030;
+  --ok:          #3a7048;
+  --warn:        #8a5f1a;
   --danger:      #b03030;
   --radius:      8px;
   --sans:        system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -313,8 +313,15 @@ body {
   box-shadow: 0 0 0 3px rgba(68,102,204,0.15);
 }
 
+.field__input:focus-visible {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(68,102,204,0.15);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
 .field__input::placeholder {
-  color: #bbb0a0;
+  color: #766858;
 }
 
 .field--error .field__input {

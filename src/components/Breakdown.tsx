@@ -29,8 +29,8 @@ export function Breakdown({ comfort, debt, expenses, takeHome, events }: Breakdo
 
   const leftPct = takeHome > 0 ? left / takeHome : 0
   const leftColor =
-    leftPct >= 0.22 ? 'var(--ok, #4a8a5a)' :
-    leftPct >= 0.10 ? 'var(--warn, #b08030)' :
+    leftPct >= 0.22 ? 'var(--ok, #3a7048)' :
+    leftPct >= 0.10 ? 'var(--warn, #8a5f1a)' :
     'var(--danger, #b03030)'
 
   // Bar widths
