@@ -43,3 +43,6 @@ These were explicit calls made by the user during spec review, visual design, an
 
 **Pre-filled default values on load** *(logged 2026-12-23, not yet implemented)*
 Pre-populate the input form with realistic median US values so users see a working result immediately rather than a blank form. Reduces first-load overwhelm — it's easier to adjust a number than to face an empty field. Suggested defaults: take-home ~$5,000, state TX, debt $300, down payment $40,000, expenses $1,500.
+
+**Closing costs reduce effective down payment (Option A)** *(logged 2026-12-23, not yet implemented)*
+Before passing down payment to the solver, subtract estimated closing costs: `effectiveDownPayment = downPayment × (1 - closingCostRate)`. Default rate 3%, editable by user. Show "Est. closing costs: $X (3% of home price)" as a line in the breakdown. Requires a percentage input variant (% suffix, 0–10 range), one calc change in `calcComfort`/`calcLenderMax`, and two new tests. ~1 hour scope.
