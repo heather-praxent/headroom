@@ -84,7 +84,7 @@
 
 **HA-22** The system shall be deployable to Vercel. The `/api/rate` serverless function shall implement the fallback chain: live FRED fetch → in-memory cached result → hardcoded default of 7.0%. The function shall return `{ rate: number, source: "live" | "cached" | "fallback" }`.
 
-**HA-23** The system shall be keyboard-navigable. All interactive elements (inputs, state dropdown, life-event chips, tooltip trigger) shall be reachable and operable via keyboard.
+**HA-23** The system shall be keyboard-navigable. All interactive elements (inputs, state dropdown, life-event chips, tooltip trigger) shall be reachable and operable via keyboard. All interactive elements shall display a visible `:focus-visible` outline. The system shall meet WCAG 2.1 AA colour contrast requirements: all text colours shall achieve a minimum contrast ratio of 4.5:1 against their background (3:1 for large text and UI components). Zone indicator colours (comfortable, tight, too much) and placeholder text shall also meet 4.5:1.
 
 ---
 
@@ -653,9 +653,62 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | No sliders | Precision matters for financial inputs; sliders are imprecise and less accessible |
 | No readiness score | Avoids judgment tone for a user who is exploring, not being evaluated |
 | "Fewer work hours" as income reduction, not flat cost | More realistic model; a 20% income cut affects the entire budget, not just one line item |
-| Balloon altitude as comfort signal | Intuitive, non-numerical, warm — communicates financial headroom without clinical language |
+| Balloon altitude as comfort signal | Intuitive, non-numerical, warm — communicates financial headroom without clinical guidance |
 | PMI included at < 20% down payment | A real, meaningful cost that affects affordability for most first-time buyers; omitting it would make the comfort price optimistic |
 | Whole dollars only, no cents | Planning tool, not a transaction form; sub-dollar precision does not affect the calculation and adds input friction |
 | Annual income optional | Field is contextual only; requiring it adds friction without contributing to the calculation |
 | State as dropdown | Eliminates invalid input, removes validation logic, faster on mobile |
 | DTI proxy: take-home instead of gross income | Gross income is optional; take-home is required and always available. Using take-home makes the lender estimate conservative (lower than a real lender's figure). This is the safer direction for a planning tool — it never overstates borrowing capacity. The limitation is disclosed in the UI and README. |
+| UI redesign: house illustration replaces balloon (Task 14) | User-supplied isometric house SVG assets provide a stronger visual metaphor and clearer focal point. Three-column desktop layout with tabbed right panel improves hierarchy. No calculator logic changes. |
+| Slider added to "home price you're considering" (Task 14) | Paired with a currency input per HA-18. Range: $0 to lender price × 1.2. Allows scrubbing to explore; input retains precision. |
+| Life events redesigned as illustrated cards with checkboxes (Task 14) | User-supplied SVG illustrations per event. Checkboxes replace chip-style toggles for clearer on/off state. Active rows highlighted. |
+
+---
+
+### Task 14 — UI redesign (visual pass)
+
+**Goal:** Restructure the entire UI to match the user-approved visual reference. No calculator logic changes.
+
+**Assets (copied to `src/assets/`):**
+- `house.svg` — isometric house illustration (main focal point)
+- `ground.svg` — ground plane with radial glow
+- `draft.svg` / `draft-over.svg` — chimney balloon indicator (comfortable / tight/too much)
+- `taxes.svg` — life event: taxes and insurance rise
+- `repair.svg` — life event: home repair
+- `car.svg` — life event: car breaks down
+- `clock.svg` — life event: fewer hours at work
+- `yard.svg` — supplementary illustration asset
+
+**Layout:**
+- [ ] Fixed nav: house icon + "Headroom" left, tagline right, hatch-stripe separator
+- [ ] Desktop: three columns — left panel (price/gap/zone labels), center (scene), right panel (tabs)
+- [ ] Mobile: single-column stack — nav, rate card, left panel content, scene, right panel
+
+**Left panel:**
+- [ ] "In this example, you could comfortably buy up to" label (small, muted)
+- [ ] Giant comfort price — large display font, high contrast
+- [ ] Gap sentence: lender price and amount bolded, "Why the gap?" underlined trigger
+- [ ] Dashed separator → "A lender might approve\*" with amount (muted)
+- [ ] "Comfort line ⓘ / Keep $X a month free" label (small, with tooltip)
+
+**Center scene:**
+- [ ] `house.svg` + `ground.svg` as focal illustration with radial gradient glow
+- [ ] `draft.svg` / `draft-over.svg` on chimney as zone indicator (swaps by zone)
+- [ ] "Home price you're considering" card bottom-left: currency input + slider (HA-18)
+- [ ] Slider range: $0 to lender price × 1.2; thumb position reflects comfort price by default
+- [ ] "Room to breathe" / "Getting tight" copy with zone-aware color and text
+
+**Right panel — tabbed:**
+- [ ] Tab 1 "Example budget": inputs (take-home, state, down payment side-by-side, debt, expenses, annual income), "Clear all" link, "Change any number to make it yours." subhead
+- [ ] Tab 2 "What if life happens?": four illustrated event cards (checkbox toggle), active row highlighted, summary at bottom ("Comfortable price $X / Down from $Y"), "Turn all off" link, active count badge on tab
+- [ ] Rate info card (top of right panel on desktop, below nav on mobile): live/estimate dot, rate %, property tax %, insurance $
+
+**Zone-aware UI states:**
+- [ ] Comfortable: "Room to breathe" in default text color
+- [ ] Tight: "Getting tight" in amber, slider track turns amber
+- [ ] Too much: "Too far" in red, slider track turns red
+
+**Responsive:**
+- [ ] Desktop ≥ 900px: three-column layout
+- [ ] Tablet 600–899px: left + center stack, right panel below
+- [ ] Mobile < 600px: full single column per HA-20
