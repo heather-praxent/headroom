@@ -231,6 +231,37 @@ export function calcLenderMax(
   }
 }
 
+// ─── Price check ─────────────────────────────────────────────────────────────
+
+export interface PriceCheck {
+  monthlyHousing: number   // total monthly housing cost at the given price
+  leftover: number         // monthly amount left after housing, debt, expenses, life events (can be negative)
+  buffer: number           // the 20% take-home buffer the user wants to keep free
+  shortfall: number        // how far leftover falls short of the buffer (0 when buffer is met)
+}
+
+/**
+ * Evaluates any home price (not only the comfortable one) against the same
+ * rules calcComfort uses. Additive: does not change any existing function.
+ */
+export function evaluatePrice(
+  price: number,
+  inputs: CalculatorInputs,
+  events: LifeEventFlags = {
+    taxInsuranceIncrease: false,
+    homeRepair: false,
+    carRepair: false,
+    fewerHours: false,
+  }
+): PriceCheck {
+  const adjusted = applyLifeEvents(inputs, events)
+  const monthlyHousing = price > 0 ? calcTotalMonthly(price, adjusted) : 0
+  const leftover =
+    adjusted.takeHome - monthlyHousing - adjusted.debt - adjusted.expenses - adjusted.lifeEventCost
+  const buffer = adjusted.takeHome * COMFORT_BUFFER_PCT
+  return { monthlyHousing, leftover, buffer, shortfall: Math.max(0, buffer - leftover) }
+}
+
 // ─── Zone helpers ─────────────────────────────────────────────────────────────
 
 /** Maps a comfort zone to a balloon Y position (SVG units, 0 = top). */
