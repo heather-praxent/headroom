@@ -1,4 +1,5 @@
 import { fmt } from '../lib/format'
+import { ZONE_TITLE, zoneDetail } from '../lib/zoneText'
 import type { PriceCheck, ComfortZone } from '../lib/calculator'
 import { CurrencyInput } from './CurrencyInput'
 
@@ -13,22 +14,6 @@ interface HomePriceCardProps {
   onPriceText: (v: string) => void
   onSlider: (n: number) => void
   onReset: () => void
-}
-
-const ZONE_TITLE: Record<ComfortZone, string> = {
-  comfortable: 'Room to breathe',
-  tight: 'Getting tight',
-  toomuch: 'Too far',
-}
-
-function zoneDetail(zone: ComfortZone, c: PriceCheck): string {
-  if (zone === 'comfortable') {
-    return `${fmt(c.monthlyHousing)} a month leaves ${fmt(Math.max(0, c.leftover))} for everything else.`
-  }
-  if (c.leftover < 0) {
-    return `${fmt(c.monthlyHousing)} a month is ${fmt(-c.leftover)} more than your month has room for.`
-  }
-  return `${fmt(c.monthlyHousing)} a month leaves ${fmt(c.leftover)}. That's ${fmt(c.shortfall)} less than the ${fmt(c.buffer)} you wanted to keep free.`
 }
 
 export function HomePriceCard({

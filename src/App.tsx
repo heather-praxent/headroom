@@ -18,6 +18,7 @@ import {
   type LifeEventFlags, type ComfortZone,
 } from './lib/calculator'
 import { fmt, parseMoney } from './lib/format'
+import { zoneFor } from './lib/zoneText'
 import { useElementHeight, useMediaQuery } from './lib/hooks'
 import { sceneGeometry, DESKTOP_SCENE, STACK_SCENE } from './lib/sceneGeometry'
 import type { AppInputs } from './types'
@@ -117,11 +118,9 @@ export default function App() {
   const check = evaluatePrice(price, parsed, events)
   const breakdown = comfort && lender ? calcBreakdown(price, parsed, events) : null
 
-  let zone: ComfortZone = 'comfortable'
-  if (comfort && lender) {
-    if (price > lender.lenderPrice) zone = 'toomuch'
-    else if (price > comfort.comfortPrice) zone = 'tight'
-  }
+  const zone: ComfortZone = comfort && lender
+    ? zoneFor(price, comfort.comfortPrice, lender.lenderPrice)
+    : 'comfortable'
 
   const stacked = !isDesktop
   const frac = stacked ? STACK_SCENE : DESKTOP_SCENE
