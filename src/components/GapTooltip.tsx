@@ -37,8 +37,9 @@ export function GapTooltip({ comfortPrice, lenderPrice }: GapTooltipProps) {
   return (
     <div className="gap-wrap" onKeyDown={handleKeyDown}>
       <p className="gap-text">
-        A lender might approve <strong>{fmt(lenderPrice)}</strong>. That's{' '}
-        <strong>{fmt(gap)}</strong> more than your month has room for.{' '}
+        A lender might approve {fmt(lenderPrice)}.
+        <a href="#lender-note" className="gap-star" aria-label="Note about the lender estimate">*</a>{' '}
+        That's {fmt(gap)} more than your month has room for.{' '}
         <button
           ref={btnRef}
           type="button"
