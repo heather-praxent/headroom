@@ -65,6 +65,8 @@ headroom/
 │   ├── types.ts
 │   ├── App.tsx
 │   └── App.css
+├── ops/
+│   └── headroom_health.py    # Hourly health check script for Kiro's schedule
 ├── .kiro/
 │   ├── specs/headroom.md     # Full product spec (EARS requirements, Gherkin AC)
 │   ├── steering/             # Project rules for Kiro: product, technical, file map
@@ -133,6 +135,22 @@ Never put the key in the source or in the browser code. The browser only ever ca
 3. Set the root directory to `headroom/` if importing the monorepo root.
 4. Add an environment variable: `FRED_API_KEY` = your key from [fred.stlouisfed.org/docs/api/fred/](https://fred.stlouisfed.org/docs/api/fred/) (free, instant).
 5. Deploy. The serverless function will fetch and cache the live 30-year fixed rate.
+
+---
+
+## Monitoring
+
+An hourly health check watches the deployed site. It loads the home page and calls `/api/rate`, then raises a notification only when the status changes: running, degraded (the page is up but the rate is the 7% fallback, so FRED or its key is failing) or down. While the app is not fully running, it reminds you every 6 hours.
+
+It runs as a script job in Kiro Crew's schedule and does not use a model. The script is in [`ops/headroom_health.py`](ops/headroom_health.py). To set it up on another machine, copy it to `~/.kiro/crew/crons/` and run:
+
+```bash
+kirocrew cron add "Headroom health check" "https://headroom-jade-one.vercel.app" \
+  --every 3600 --script ~/.kiro/crew/crons/headroom_health.py:run \
+  --no-persistent-session --minimal-context
+```
+
+The job message is the address to check. Test it first with `kirocrew cron preview ~/.kiro/crew/crons/headroom_health.py:run -m https://headroom-jade-one.vercel.app`.
 
 ---
 
@@ -209,7 +227,7 @@ Not covered: real layout and visual checks. Those are manual (screenshots at 128
 
 ## Where I stopped and what comes next
 
-This version was time-boxed. The decision log lists every decision, what is unfinished, and what I would do with more time: a draggable house, user-editable Census data that defaults to the Census API, remaining UI fixes, and an hourly API health check. See [`docs/ai-collaboration/decisions.md`](docs/ai-collaboration/decisions.md).
+This version was time-boxed. The decision log lists every decision, what is unfinished, and what I would do with more time: a draggable house, user-editable Census data that defaults to the Census API, and the remaining UI fixes. The hourly API health check is already running (see Monitoring above). See [`docs/ai-collaboration/decisions.md`](docs/ai-collaboration/decisions.md).
 
 ## For anyone working on this with Kiro
 

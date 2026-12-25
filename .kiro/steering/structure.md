@@ -7,6 +7,7 @@ inclusion: always
 ```
 api/rate.ts                 FRED rate function (live, cached, fallback)
 api/__tests__/              Tests for the rate function
+ops/headroom_health.py      Hourly health check script run by Kiro's schedule (job "Headroom health check")
 src/App.tsx                 State and layout. Wires inputs to the calculator.
 src/App.css                 All styles and design tokens
 src/components/             One file per UI part (Header, RateCard, SceneArt, HeroBlock,

@@ -856,6 +856,7 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | Breakpoints 1100px and 600px (Task 14) | Stack below 1100px; phone sizes below 600px. |
 | WCAG AA fixes (2026-12-24) | Warn, ok and placeholder colours darkened after an audit; colour pairs now checked by a test. |
 | Yard illustration left out (Task 14) | User decision. |
+| Hourly health check on the live site (wrap-up) | Kiro schedule script job, no model. Checks the home page and `/api/rate` every hour, notifies on status change (running, degraded, down) and every 6 hours while not running. Script in `ops/headroom_health.py`. |
 | Stopping point and roadmap (wrap-up) | User time-boxed this version. What is left, and what comes next, is in `docs/ai-collaboration/decisions.md` under "Where I stopped". |
 | Life events redesigned as illustrated cards with checkboxes (Task 14) | User-supplied SVG illustrations per event. Checkboxes replace chip-style toggles for clearer on/off state. Active rows highlighted. |
 
