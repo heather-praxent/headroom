@@ -33,7 +33,8 @@ A single-page US housing affordability calculator that shows you two numbers: th
 ```
 headroom/
 ├── api/
-│   └── rate.ts               # Vercel serverless function — FRED rate fetch
+│   ├── rate.ts               # Vercel serverless function — FRED rate fetch
+│   └── __tests__/rate.test.ts# Rate function tests
 ├── src/
 │   ├── components/
 │   │   ├── Header.tsx        # Logo, tagline, phone rate
@@ -56,7 +57,7 @@ headroom/
 │   │   ├── zoneText.ts       # Zone titles, sentences and selection
 │   │   ├── format.ts, hooks.ts
 │   │   └── __tests__/        # calculator, sceneGeometry, breakdown, zoneText, contrast
-│   ├── __tests__/App.test.tsx # Component tests
+│   ├── __tests__/            # Component tests (App.test.tsx, forms.test.tsx)
 │   ├── test/setup.ts         # jsdom setup for component tests
 │   ├── data/
 │   │   └── stateLookup.ts    # State property tax + insurance averages
@@ -64,8 +65,12 @@ headroom/
 │   ├── types.ts
 │   ├── App.tsx
 │   └── App.css
+├── ops/
+│   └── headroom_health.py    # Hourly health check script for Kiro's schedule
 ├── .kiro/
-│   └── specs/headroom.md     # Full product spec (EARS requirements, Gherkin AC)
+│   ├── specs/headroom.md     # Full product spec (EARS requirements, Gherkin AC)
+│   ├── steering/             # Project rules for Kiro: product, technical, file map
+│   └── hooks/                # Hooks that log prompts and responses
 └── docs/
     └── ai-collaboration/     # Session log of prompts and decisions
 ```
@@ -74,14 +79,52 @@ headroom/
 
 ## Running locally
 
+**Live site:** https://headroom-jade-one.vercel.app
+
+### What you need
+
+- [Node.js](https://nodejs.org/) 20.19 or newer (22.12 or newer also works). Check with `node -v`.
+- npm, which comes with Node.
+- Git.
+
+### Steps
+
 ```bash
+git clone https://github.com/heather-praxent/headroom.git
+cd headroom
 npm install
-npm run dev        # http://localhost:5173
-npm run test       # Vitest unit tests
-npm run build      # Production build to dist/
+npm run dev        # open http://localhost:5173
 ```
 
-The FRED rate fetch (`/api/rate`) is a Vercel serverless function and won't run with `npm run dev`. The app falls back to a hardcoded 7% rate automatically — all functionality works without it.
+The app works straight away. Until you add a FRED key, the page shows a 7.00% rate with "Estimate. FRED is unavailable." Every calculation still runs.
+
+`main` is the deployed branch. `dev` is the working branch and may be ahead of `main`. Use `git checkout dev` if you want the latest work.
+
+### Other commands
+
+```bash
+npm test           # all tests once (unit, component and API tests)
+npm run test:watch # tests again on every save
+npm run lint       # oxlint
+npm run build      # type check and production build into dist/
+npm run preview    # serve the production build locally
+```
+
+### Trying the live rate locally (optional)
+
+`npm run dev` does not run the `/api/rate` function, because that is a Vercel serverless function. To run it:
+
+1. Get a free key at [fred.stlouisfed.org/docs/api/api_key.html](https://fred.stlouisfed.org/docs/api/api_key.html).
+2. Copy `.env.local.example` to `.env.local` and put your key in it: `FRED_API_KEY=your_key_here`. This file is ignored by git.
+3. Run `npx vercel dev` instead of `npm run dev`. It asks you to log in to Vercel and link the project the first time.
+
+Never put the key in the source or in the browser code. The browser only ever calls `/api/rate`.
+
+### If something goes wrong
+
+- `npm install` fails or the build complains about the Node version: update Node to 20.19 or newer.
+- Port 5173 is busy: Vite picks the next free port and prints it.
+- The rate shows 7.00%: the API is not running locally. That is expected with `npm run dev`.
 
 ---
 
@@ -92,6 +135,22 @@ The FRED rate fetch (`/api/rate`) is a Vercel serverless function and won't run 
 3. Set the root directory to `headroom/` if importing the monorepo root.
 4. Add an environment variable: `FRED_API_KEY` = your key from [fred.stlouisfed.org/docs/api/fred/](https://fred.stlouisfed.org/docs/api/fred/) (free, instant).
 5. Deploy. The serverless function will fetch and cache the live 30-year fixed rate.
+
+---
+
+## Monitoring
+
+An hourly health check watches the deployed site. It loads the home page and calls `/api/rate`, then raises a notification only when the status changes: running, degraded (the page is up but the rate is the 7% fallback, so FRED or its key is failing) or down. While the app is not fully running, it reminds you every 6 hours.
+
+It runs as a script job in Kiro Crew's schedule and does not use a model. The script is in [`ops/headroom_health.py`](ops/headroom_health.py). To set it up on another machine, copy it to `~/.kiro/crew/crons/` and run:
+
+```bash
+kirocrew cron add "Headroom health check" "https://headroom-jade-one.vercel.app" \
+  --every 3600 --script ~/.kiro/crew/crons/headroom_health.py:run \
+  --no-persistent-session --minimal-context
+```
+
+The job message is the address to check. Test it first with `kirocrew cron preview ~/.kiro/crew/crons/headroom_health.py:run -m https://headroom-jade-one.vercel.app`.
 
 ---
 
@@ -142,7 +201,7 @@ The full product spec lives in `.kiro/specs/headroom.md` and includes:
 - Gherkin acceptance criteria for all major behaviors
 - Product decisions log documenting every significant call made during design
 
-The Vitest suite (`src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`, 103 tests) covers:
+The Vitest suite (`src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`, 115 tests) covers:
 - Monthly payment calculation
 - Home price solver (binary search)
 - PMI threshold (above and below 20%)
@@ -157,9 +216,22 @@ The Vitest suite (`src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`, 1
 
 - The `/api/rate` route: live, cached and every fallback path
 - The app as a user sees it (React Testing Library): home price and reset, slider, the three zones, life events and badge, tabs, popover, rate card, breakdown
+- Form behaviour: formatting and rounding on blur, required and non-numeric errors, the state error, optional fields
+- The "Why the gap?" tooltip: expand, collapse, focus loss, keyboard
+- Error copy: lender below comfortable, $0 comfortable price; the disclaimer and FRED attribution
 - Zone text and zone selection
 
 Not covered: real layout and visual checks. Those are manual (screenshots at 1280, 800 and 390 wide).
+
+---
+
+## Where I stopped and what comes next
+
+This version was time-boxed. The decision log lists every decision, what is unfinished, and what I would do with more time: a draggable house, user-editable Census data that defaults to the Census API, and the remaining UI fixes. The hourly API health check is already running (see Monitoring above). See [`docs/ai-collaboration/decisions.md`](docs/ai-collaboration/decisions.md).
+
+## For anyone working on this with Kiro
+
+The project rules for Kiro are in [`.kiro/steering/`](.kiro/steering/) (product, technical and file-map rules). The requirements, acceptance criteria and test plan are in [`.kiro/specs/headroom.md`](.kiro/specs/headroom.md).
 
 ---
 
