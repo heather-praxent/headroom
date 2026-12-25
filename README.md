@@ -24,7 +24,7 @@ A single-page US housing affordability calculator that shows you two numbers: th
 - **Vite + React + TypeScript**
 - **Plain CSS** — no UI library. Figtree font via `@fontsource/figtree`.
 - **Vercel** — static site + one serverless function (`/api/rate`) for the FRED fetch
-- **Vitest** — unit tests for the calculator, the scene geometry, the breakdown, and colour contrast
+- **Vitest** + React Testing Library + jsdom — unit and component tests
 
 ---
 
@@ -53,8 +53,11 @@ headroom/
 │   │   ├── calculator.ts     # All loan math (pure functions)
 │   │   ├── breakdown.ts      # Monthly split of take-home pay
 │   │   ├── sceneGeometry.ts  # Price to height mapping for the scene
+│   │   ├── zoneText.ts       # Zone titles, sentences and selection
 │   │   ├── format.ts, hooks.ts
-│   │   └── __tests__/        # calculator, sceneGeometry, breakdown, contrast
+│   │   └── __tests__/        # calculator, sceneGeometry, breakdown, zoneText, contrast
+│   ├── __tests__/App.test.tsx # Component tests
+│   ├── test/setup.ts         # jsdom setup for component tests
 │   ├── data/
 │   │   └── stateLookup.ts    # State property tax + insurance averages
 │   ├── assets/               # House, ground, event illustrations, hatch tile
@@ -139,7 +142,7 @@ The full product spec lives in `.kiro/specs/headroom.md` and includes:
 - Gherkin acceptance criteria for all major behaviors
 - Product decisions log documenting every significant call made during design
 
-The Vitest suite (`src/lib/__tests__/`, 70 tests) covers:
+The Vitest suite (`src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`, 103 tests) covers:
 - Monthly payment calculation
 - Home price solver (binary search)
 - PMI threshold (above and below 20%)
@@ -152,7 +155,11 @@ The Vitest suite (`src/lib/__tests__/`, 70 tests) covers:
 - Breakdown: parts add up, mortgage insurance only under 20% down, life event row
 - WCAG AA contrast for every colour pair the UI uses
 
-Not yet covered: the `/api/rate` route and the React components. The spec lists both under Task 13.
+- The `/api/rate` route: live, cached and every fallback path
+- The app as a user sees it (React Testing Library): home price and reset, slider, the three zones, life events and badge, tabs, popover, rate card, breakdown
+- Zone text and zone selection
+
+Not covered: real layout and visual checks. Those are manual (screenshots at 1280, 800 and 390 wide).
 
 ---
 

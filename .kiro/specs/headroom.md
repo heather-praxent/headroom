@@ -784,9 +784,9 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 - [x] `evaluatePrice` (2): agrees with `calcComfort` at the comfortable price; reports a shortfall above it
 - [x] `calcBreakdown` (7): parts add up; housing matches `evaluatePrice`; buffer left at the comfortable price; mortgage insurance only below 20% down; life-event row; fewer work hours; zero price
 - [x] Contrast (18): every text and UI colour pair meets AA (HA-23)
-- [ ] API route tests above are still not written (`api/__tests__/` is empty)
-- [ ] Component tests with `@testing-library/react` and jsdom: home price default, edit and reset; slider range and pairing; the three zone texts; count badge; tab arrow keys; comfort popover open, Escape and focus return; live and estimate rate card; Clear all and Turn all off
-- [ ] Move the zone text builder from `HomePriceCard` into `src/lib` so it can be unit tested
+- [x] API route (9, `api/__tests__/rate.test.ts`): live rate and the FRED URL and key; fallback on network error, error status, non-numeric value, out-of-range value and missing key (FRED not called); second call cached; a fallback is not cached
+- [x] Component tests (16, `src/__tests__/App.test.tsx`, `@testing-library/react` with jsdom, `/api/rate` mocked): home price default, edit and reset, life events leave the default alone; slider range, pairing and value text; the three zones; count badge, "Down from" and Turn all off; tab arrow keys; example values and Clear all; live and estimate rate card and the phone layout; comfort popover open, Escape and focus return; breakdown heading, mortgage insurance row and note, life-event row
+- [x] Zone text moved from `HomePriceCard` into `src/lib/zoneText.ts` and unit tested (8)
 - [ ] Manual check: screenshots at 1280, 800 and 390 wide for comfortable, over-comfort and over-lender states
 
 ---
