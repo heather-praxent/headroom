@@ -5,7 +5,12 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Node by default. Component tests opt in with `// @vitest-environment jsdom`.
     environment: 'node',
-    include: ['src/lib/__tests__/**/*.test.ts', 'api/__tests__/**/*.test.ts'],
+    include: [
+      'src/**/__tests__/**/*.test.{ts,tsx}',
+      'api/__tests__/**/*.test.ts',
+    ],
+    setupFiles: ['src/test/setup.ts'],
   },
 })
