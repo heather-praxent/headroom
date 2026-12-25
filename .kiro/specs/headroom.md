@@ -659,56 +659,93 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | Annual income optional | Field is contextual only; requiring it adds friction without contributing to the calculation |
 | State as dropdown | Eliminates invalid input, removes validation logic, faster on mobile |
 | DTI proxy: take-home instead of gross income | Gross income is optional; take-home is required and always available. Using take-home makes the lender estimate conservative (lower than a real lender's figure). This is the safer direction for a planning tool — it never overstates borrowing capacity. The limitation is disclosed in the UI and README. |
-| UI redesign: house illustration replaces balloon (Task 14) | User-supplied isometric house SVG assets provide a stronger visual metaphor and clearer focal point. Three-column desktop layout with tabbed right panel improves hierarchy. No calculator logic changes. |
-| Slider added to "home price you're considering" (Task 14) | Paired with a currency input per HA-18. Range: $0 to lender price × 1.2. Allows scrubbing to explore; input retains precision. |
+| UI redesign: house illustration replaces balloon (Task 14) | User-supplied house SVG assets provide a stronger visual metaphor and clearer focal point. House scales with price; part above the comfort line is a dotted outline. Three-column desktop layout with tabbed right panel improves hierarchy. No calculator logic changes. |
+| Slider added to "home price you're considering" (Task 14) | Paired with a currency input per HA-18. Range: $0 to lender price × 1.3. Allows scrubbing to explore; input retains precision. |
 | Life events redesigned as illustrated cards with checkboxes (Task 14) | User-supplied SVG illustrations per event. Checkboxes replace chip-style toggles for clearer on/off state. Active rows highlighted. |
 
 ---
 
-### Task 14 — UI redesign (visual pass)
+### Task 14 — UI redesign (visual pass, Figma-based)
 
-**Goal:** Restructure the entire UI to match the user-approved visual reference. No calculator logic changes.
+**Goal:** Match the user's Figma frames (desktop 1280, phone 390). A house replaces the balloon. No calculator, test, or dollar-amount changes. Every number on screen comes from existing code. WCAG 2.1 AA still applies (HA-23).
 
-**Assets (copied to `src/assets/`):**
-- `house.svg` — isometric house illustration (main focal point)
-- `ground.svg` — ground plane with radial glow
-- `draft.svg` / `draft-over.svg` — chimney balloon indicator (comfortable / tight/too much)
-- `taxes.svg` — life event: taxes and insurance rise
-- `repair.svg` — life event: home repair
-- `car.svg` — life event: car breaks down
-- `clock.svg` — life event: fewer hours at work
-- `yard.svg` — supplementary illustration asset
+**Layout rule:** CSS grid and flex. The scene is the only place that positions things by number (lines, house).
 
-**Layout:**
-- [ ] Fixed nav: house icon + "Headroom" left, tagline right, hatch-stripe separator
-- [ ] Desktop: three columns — left panel (price/gap/zone labels), center (scene), right panel (tabs)
-- [ ] Mobile: single-column stack — nav, rate card, left panel content, scene, right panel
+**Breakpoints:** ≥ 1100px three columns. < 1100px stacked (scene, tab panel, footer). < 600px phone sizes (390 design). 600–1099px uses the stack at desktop sizes, main frame up to 720px wide, rate card top-center in the scene.
 
-**Left panel:**
-- [ ] "In this example, you could comfortably buy up to" label (small, muted)
-- [ ] Giant comfort price — large display font, high contrast
-- [ ] Gap sentence: lender price and amount bolded, "Why the gap?" underlined trigger
-- [ ] Dashed separator → "A lender might approve\*" with amount (muted)
-- [ ] "Comfort line ⓘ / Keep $X a month free" label (small, with tooltip)
+**Tokens:**
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#F1EEE8` | Page, scene, line labels |
+| `--panel` | `#F7F5F0` | Panels, rate card, active tab |
+| `--field` | `#FFFEFB` | Inputs, thumb, open popover |
+| `--tab-off` | `#E3DFD5` | Inactive tab |
+| `--ink` | `#1C1B19` | Text, borders, lines |
+| `--text-2` | `#5F5B53` | Body text |
+| `--text-3` | `#6B675E` | Hints, default values |
+| `--text-sel` | `#45433E` | Subtext on selected event |
+| `--field-border` | `#7F7A6F` | Input border, unchecked box |
+| `--rule` | `#D5D0C5` | Dividers, slider track |
+| `--rust` | `#A5371F` | Tight and over-lender zones |
+| `--sel` | `#DCDEEA` | Selected life event |
 
-**Center scene:**
-- [ ] `house.svg` + `ground.svg` as focal illustration with radial gradient glow
-- [ ] `draft.svg` / `draft-over.svg` on chimney as zone indicator (swaps by zone)
-- [ ] "Home price you're considering" card bottom-left: currency input + slider (HA-18)
-- [ ] Slider range: $0 to lender price × 1.2; thumb position reflects comfort price by default
-- [ ] "Room to breathe" / "Getting tight" copy with zone-aware color and text
+Font: Figtree 400/500/600, self-hosted. Corners square except thumb (24px), estimate dot (8px), count badge (20px). Borders 1px ink on header, main, panels, footer. Green `--ok` and amber `--warn` are retired for zones. Focus ring: 2px ink outline, 2px offset.
 
-**Right panel — tabbed:**
-- [ ] Tab 1 "Example budget": inputs (take-home, state, down payment side-by-side, debt, expenses, annual income), "Clear all" link, "Change any number to make it yours." subhead
-- [ ] Tab 2 "What if life happens?": four illustrated event cards (checkbox toggle), active row highlighted, summary at bottom ("Comfortable price $X / Down from $Y"), "Turn all off" link, active count badge on tab
-- [ ] Rate info card (top of right panel on desktop, below nav on mobile): live/estimate dot, rate %, property tax %, insurance $
+**Type scale (px, size/line):** hero price 76/84 (phone 46/51) 600; home price input 27/32; events-footer price 24/30; popover heading 22/25; zone headline 21/26; intro 16/24 (phone 15/22); body 15/22; zone detail 14.5/21; field label 14.5/19 600; tab 15/17 600; event title 15/20 600; event subtext 14/20; line label and rate-card term 14/18 600; helper 13/17; footer 14/21.
 
-**Zone-aware UI states:**
-- [ ] Comfortable: "Room to breathe" in default text color
-- [ ] Tight: "Getting tight" in amber, slider track turns amber
-- [ ] Too much: "Too far" in red, slider track turns red
+**Assets:** `house.svg`, `ground.svg`, `taxes.svg`, `repair.svg`, `car.svg`, `clock.svg` in `src/assets/`. `yard.svg`, `draft.svg`, `draft-over.svg` are not used. Hatch strip: tile from the user's SVG, repeats every 16px (one 1.5px and two 0.6px 45° lines, 18px tall), cropped to 14px on phone.
 
-**Responsive:**
-- [ ] Desktop ≥ 900px: three-column layout
-- [ ] Tablet 600–899px: left + center stack, right panel below
-- [ ] Mobile < 600px: full single column per HA-20
+**Scene model:**
+- [ ] Lender line fixed at 34% of scene height from top on desktop (y 232 of 684), 36% on phone (285 of 799). Ground at about 87% desktop, 60% phone.
+- [ ] Scale (px per dollar) = (ground − lender line) ÷ lender price. Matches Figma: 0.94 px per $1k desktop, 0.50 phone.
+- [ ] Comfort line height above ground = comfortable price × scale.
+- [ ] House is one SVG scaled evenly so its roof reaches the home price; ground strip scales with it, both centered.
+- [ ] House stops at the very top of the scene if the price would push it higher (typed prices above slider max). Rate card sits in front of the house.
+- [ ] Below the comfort line the house is solid. Above it, the same house is a dotted outline with `rgba(241,238,232,.6)` fill.
+- [ ] Dotted outline blends ink to rust: t = clamp((price − comfort) ÷ (lender − comfort), 0, 1); ink opacity 1 − t, rust opacity t. Past the lender price it is fully rust and still dotted. At or under comfort there is no dotted part.
+- [ ] Lender line: dashed 1px ink, full width. Label below it ("A lender might approve\*" and the lender price), 44px min height.
+- [ ] Comfort line: solid 1px ink, full width. Label button above it (info icon, "Comfort line", "Keep $X a month free"), 44px min height. If it would overlap the home price card or the house, it moves right of the house as a 32px bordered chip. `--field` fill while its popover is open.
+- [ ] Pure helper `sceneGeometry(price, comfort, lender, sceneHeight)` returns line heights, house scale, cap flag, blend amount. Unit tested. Calculator untouched.
+
+**Desktop frame (≥ 1100px):**
+- [ ] Page padding 20px. Header 60px: house icon and "Headroom" (18px, 500) left, tagline right.
+- [ ] Main: grid `minmax(348px, 400px) 1fr 392px`, min height 540, 1px ink border. Hatch strips above main and above footer. Footer 1px ink border, 24px padding, text capped near 720px.
+- [ ] Rate card top-center, 254 wide, `--panel`. Rows: 30-year rate, property tax, home insurance, each with a note. Estimate: hollow dot and "Estimate. FRED is unavailable." Live: filled dot, the percentage from the API, and "Live from FRED".
+- [ ] Left hero block: intro, hero price (comfortable price after life events), then one inline paragraph: "A lender might approve $X.\* That's $Y more than your month has room for. Why the gap?" The asterisk links to the footnote. "Why the gap?" is an underlined button opening the existing tooltip.
+- [ ] Home price card (bottom-left, 348 wide, top and right border): label, 52px input (`--text-3` until edited, then ink), slider (4px `--rule` track, ink fill to comfort and rust above, 2×18 ink tick at comfort, 24px thumb), helper "Slide, type, or drag the roof." which becomes an underlined "Back to my comfortable price" link after the user edits the price.
+- [ ] Slider range: $0 to lender price × 1.3. Paired with the input (HA-18).
+- [ ] Zone block: comfortable "Room to breathe" (ink) with "$P a month leaves $L for everything else."; tight "Getting tight" (rust) with "$P a month leaves $L. That's $D less than the $K you wanted to keep free."; over lender is rust, headline and text from existing code.
+- [ ] Comfort popover replaces the home price card slot: `--field` fill, heading "What's the comfort line?", body from existing tooltip copy, 44px close button. Escape closes and returns focus to the comfort button.
+
+**Right panel:**
+- [ ] Tablist, arrow keys move between tabs. Tabs 46px, overlap panel top border. Active `--panel` with ink text, inactive `--tab-off` with `--text-2`. Ink count badge on "What if life happens?" only when above 0.
+- [ ] Tab 1 "Example budget": "Change any number to make it yours." and "Clear all" (44px). Fields in order: take-home pay, State and Down payment side by side (14px gap), debt payments, non-housing expenses, annual income (value in `--text-3`). Label 14.5px, input 42px (46px phone), helper 13px. State is a native select.
+- [ ] Tab 2 "What if life happens?": intro line from existing copy. Four rows (118px, 95px phone): 92×82 illustration, title, subtext, 24px checkbox. Each row is one `role="switch"`. Selected: `--sel` fill, ink checkbox with white check, subtext `--text-sel`. Event amounts and text come from the calculator.
+- [ ] Summary row: "Comfortable price", amount at 24px, "Down from $X" (only when an event is on), and "Turn all off" (44px, underlined).
+
+**Phone (< 600px):**
+- [ ] Page padding 10px. Header 52px with "30-year rate N.NN%" and dot with "Estimate" or "Live" on the right. Rate card is removed.
+- [ ] Order: scene (800px, max 820), tab section, footer. Hero block top-left, line labels right-aligned, home price card full width at the bottom of the scene.
+- [ ] Tab section: tabs 8px from left, panel padding 14/16. State and Down payment 161 wide each. A footnote under the form carries rate, property tax and insurance detail.
+- [ ] Footer padding 20/16.
+
+**Behavior and accessibility:**
+- [ ] House scale and line moves animate 200ms, off under `prefers-reduced-motion`.
+- [ ] Hero price and zone text in `aria-live="polite"`. Slider has `aria-valuetext` like "$343,000". Scene SVG is `aria-hidden`.
+- [ ] 44px minimum targets. Layout reflows at 200% zoom with no sideways scroll.
+- [ ] Contrast of every pair re-checked by script at build time.
+
+**Open items (user will supply; defaults until then):**
+- Scene texture image: plain `--bg`.
+- Cut-off copy (life events intro, comfort popover body, phone footnote, full "Getting tight" line): existing app copy.
+- Phone comfort popover and "Why the gap?" tooltip frames: use the desktop card style.
+
+**Build order (one commit per step, new branch off `dev`):**
+1. Tokens, Figtree, hatch tile
+2. `sceneGeometry` and tests
+3. Header, rate card, footer
+4. Scene: lines, labels, house, dotted overlay
+5. Left hero block and home price card (slider, zone block, popover)
+6. Right panel: tabs, budget form, life events
+7. Phone and 600–1099px layouts
+8. Contrast re-check, keyboard pass, screenshots at 1280, 800 and 390
