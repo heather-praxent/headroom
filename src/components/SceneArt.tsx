@@ -11,7 +11,6 @@ interface SceneArtProps {
   geo: SceneGeometry | null
   sceneHeight: number
   cardHeight: number
-  stacked: boolean
   lenderPrice: number
   buffer: number
   comfortOpen: boolean
@@ -30,19 +29,21 @@ function InfoIcon() {
 }
 
 export function SceneArt({
-  rootRef, geo, sceneHeight, cardHeight, stacked, lenderPrice, buffer,
+  rootRef, geo, sceneHeight, cardHeight, lenderPrice, buffer,
   comfortOpen, popoverId, onComfortClick, children,
 }: SceneArtProps) {
 
-  let comfortAbove = true
-  let linesClose = false
+  // If the comfort line sits low enough that its label would run into the home price card,
+  // the label moves to the right of the house.
+  let labelRight = false
+  let labelUnder = false
   if (geo) {
     const comfortY = sceneHeight - geo.groundOffset - geo.comfortHeight
-    const lenderY = sceneHeight - geo.groundOffset - geo.lenderHeight
     const cardTop = sceneHeight - cardHeight
-    comfortAbove = comfortY - 7 <= cardTop
-    // When the two lines are close, their labels would overlap: the lender label moves aside.
-    linesClose = comfortY - lenderY < 105
+    labelRight = comfortY - 22 > cardTop
+    const lenderY = sceneHeight - geo.groundOffset - geo.lenderHeight
+    // Lines almost touching: the comfort label would sit on the lender line, so it drops under its own line.
+    labelUnder = comfortY - lenderY < 24
   }
 
   return (
@@ -54,7 +55,7 @@ export function SceneArt({
             className="line line--lender"
             style={{ bottom: geo.groundOffset + geo.lenderHeight }}
           >
-            <div className={`line__label line__label--lender${stacked ? ' is-above' : ''}${linesClose ? ' is-close' : ''}`}>
+            <div className="line__label line__label--lender">
               <span className="line__title">A lender might approve*</span>
               <span className="line__sub">{fmt(lenderPrice)}</span>
             </div>
@@ -66,13 +67,13 @@ export function SceneArt({
           >
             <button
               type="button"
-              className={`line__label line__label--comfort${comfortAbove ? ' is-above' : ' is-chip'}${comfortOpen ? ' is-open' : ''}`}
+              className={`line__label line__label--comfort${labelRight ? ' is-right' : ''}${labelUnder ? ' is-under' : ''}${comfortOpen ? ' is-open' : ''}`}
               aria-expanded={comfortOpen}
               aria-controls={popoverId}
               onClick={onComfortClick}
             >
               <span className="line__title">Comfort line <InfoIcon /></span>
-              {comfortAbove && <span className="line__sub">Keep {fmt(buffer)} a month free</span>}
+              <span className="line__sub">Keep {fmt(buffer)} a month free</span>
             </button>
           </div>
 

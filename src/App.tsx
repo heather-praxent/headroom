@@ -163,7 +163,6 @@ export default function App() {
             geo={geo}
             sceneHeight={sceneHeight}
             cardHeight={stacked ? CARD_HEIGHT_STACK : CARD_HEIGHT_DESKTOP}
-            stacked={stacked}
             lenderPrice={lender?.lenderPrice ?? 0}
             buffer={check.buffer}
             comfortOpen={comfortOpen}
