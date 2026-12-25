@@ -280,7 +280,7 @@ Feature: Mortgage rate fetch
     And the API returns a valid rate value
     When the page loads
     Then the mortgage rate used in calculations shall be the value from FRED
-    And the rate label shall read "Current 30-yr rate: X.XX% via FRED"
+    And the rate card shall show that percentage with a filled dot and "Live from FRED."
 
   Scenario: FRED fetch fails falls back to default
     Given the FRED API is unreachable
@@ -325,6 +325,11 @@ Feature: Currency input formatting
     Given the user has typed "abc" into the take-home pay field
     When the field loses focus
     Then an inline error shall display "Enter a valid dollar amount"
+
+  Scenario: State left empty shows error
+    Given the state field is empty
+    When the field loses focus
+    Then an inline error shall display "Please select a state"
 
   Scenario: Optional field empty shows no error
     Given the monthly debt payments field is empty
@@ -661,6 +666,7 @@ All 50 states + DC. National average as `DEFAULT` fallback.
 |---|---|
 | Required field empty on blur | Inline error: "This field is required" |
 | Required field non-numeric on blur | Inline error: "Enter a valid dollar amount" |
+| State empty on blur | Inline error: "Please select a state" |
 | FRED fetch fails | Fallback to 7.0%; hollow dot and "Estimate. FRED is unavailable." |
 | Comfort price ≤ 0 | House at zero height; copy: "With your current expenses, buying may not be affordable right now." |
 | Lender max < comfort price | Copy: "Your comfort level exceeds what a lender would typically approve. That's a solid position." No negative gap displayed. |
@@ -683,96 +689,96 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 ## Tasks
 
 ### Task 1 — Project scaffold
-- [ ] Initialise Vite + React + TypeScript project inside the repo root
-- [ ] Set up folder structure: `src/`, `src/lib/`, `src/data/`, `src/components/`, `api/`, `src/lib/__tests__/`
-- [ ] Install Vitest and configure `vitest.config.ts`
-- [ ] Create `.env.local.example` with `FRED_API_KEY=your_key_here`
-- [ ] Add `.env.local` to `.gitignore`
-- [ ] Create `vercel.json` routing config
-- [ ] Create `README.md` stub with setup instructions placeholder
+- [x] Initialise Vite + React + TypeScript project inside the repo root
+- [x] Set up folder structure: `src/`, `src/lib/`, `src/data/`, `src/components/`, `api/`, `src/lib/__tests__/`
+- [x] Install Vitest and configure it in `vite.config.ts`
+- [x] Create `.env.local.example` with `FRED_API_KEY=your_key_here`
+- [x] Add `.env.local` to `.gitignore`
+- [x] Create `vercel.json` routing config
+- [x] Create `README.md` stub with setup instructions placeholder
 
 ### Task 2 — State lookup table
-- [ ] Build `src/data/stateLookup.ts` with all 50 states + DC
-- [ ] Include property tax rate and monthly insurance average per state
-- [ ] Include national average as `DEFAULT` fallback
-- [ ] Export `getStateData(stateCode: string)` function
-- [ ] Export state dropdown array `{ value: string, label: string }[]` for `<select>` rendering
+- [x] Build `src/data/stateLookup.ts` with all 50 states + DC
+- [x] Include property tax rate and monthly insurance average per state
+- [x] Include national average as `DEFAULT` fallback
+- [x] Export `getStateData(stateCode: string)` function
+- [x] Export state dropdown array `{ value: string, label: string }[]` for `<select>` rendering
 
 ### Task 3 — Calculator engine
-- [ ] Implement `calcMonthlyPayment(principal, annualRate)` using amortization formula
-- [ ] Implement `calcPMI(loanAmount, downPayment, homePrice)` — returns monthly PMI if down payment < 20%, else 0
-- [ ] Implement `solveHomePrice(monthlyBudget, annualRate, downPayment, stateCode)` using binary search (includes PMI in monthly cost)
-- [ ] Implement `calcComfort(inputs)` returning `{ comfortPrice, monthlyMortgage, monthlyPMI, leftover, zone }`
-- [ ] Implement `calcLenderMax(inputs)` returning `{ lenderPrice }`
-- [ ] Implement `applyLifeEvents(inputs, activeEvents)` returning adjusted inputs
+- [x] Implement `calcMonthlyPayment(principal, annualRate)` using amortization formula
+- [x] Implement `calcPMI(downPayment, homePrice)` — returns monthly PMI if down payment < 20%, else 0
+- [x] Implement `solveHomePrice(monthlyBudget, inputs)` using binary search (includes PMI in monthly cost)
+- [x] Implement `calcComfort(inputs, events)` returning `{ comfortPrice, monthlyHousing, monthlyPMI, leftover, zone, buffer }`
+- [x] Implement `calcLenderMax(inputs)` returning `{ lenderPrice }`
+- [x] Implement `applyLifeEvents(inputs, events)` returning adjusted inputs plus the flat life-event cost
 
 ### Task 4 — FRED API serverless function
-- [ ] Create `api/rate.ts` as a Vercel serverless function
-- [ ] Fetch `MORTGAGE30US` from FRED using `FRED_API_KEY` env variable
-- [ ] Cache result in module-level variable (per function instance lifetime)
-- [ ] Implement fallback chain: live → cached → 7.0%
-- [ ] Return `{ rate: number, source: "live" | "cached" | "fallback" }`
-- [ ] Client fetches `/api/rate` on page load; displays source label near scene
+- [x] Create `api/rate.ts` as a Vercel serverless function
+- [x] Fetch `MORTGAGE30US` from FRED using `FRED_API_KEY` env variable
+- [x] Cache result in module-level variable (per function instance lifetime)
+- [x] Implement fallback chain: live → cached → 7.0%
+- [x] Return `{ rate: number, source: "live" | "cached" | "fallback" }`
+- [x] Client fetches `/api/rate` on page load; displays source label near scene
 
 ### Task 5 — Input form
-- [ ] Build all six input fields (HA-15, HA-16)
-- [ ] Implement currency formatting on blur (HA-17)
-- [ ] Implement inline validation for required fields (HA-15)
-- [ ] Wire all inputs to calculator engine — recalculate on every valid change
-- [ ] State field: `<select>` dropdown populated from state data array (Task 2)
+- [x] Build all six input fields (HA-15, HA-16)
+- [x] Implement currency formatting on blur (HA-17)
+- [x] Implement inline validation for required fields (HA-15)
+- [x] Wire all inputs to calculator engine — recalculate on every valid change
+- [x] State field: `<select>` dropdown populated from state data array (Task 2)
 
 ### Task 6 — Life event chips
 > Superseded by Task 14 (switch rows with illustrations).
-- [ ] Build four toggleable chips (HA-11)
-- [ ] Implement "fewer work hours" as a take-home reduction, not a flat cost
-- [ ] Wire active chips to calculator engine
+- ~~Build four toggleable chips (HA-11)~~
+- ~~Implement "fewer work hours" as a take-home reduction, not a flat cost~~
+- ~~Wire active chips to calculator engine~~
 
 ### Task 7 — Scene and balloon
 > Superseded by Task 14 (house scene; no balloon).
-- [ ] Build SVG scene: sky gradient, layered hills, house, trees, dashed comfort line
-- [ ] Implement balloon SVG group with `transform` driven by React state
-- [ ] Implement smooth altitude animation (exponential follow, tau ≈ 0.35s)
-- [ ] Map leftover percentage to balloon Y target (three zones per HA-09)
-- [ ] Respect `prefers-reduced-motion` (HA-12)
-- [ ] Overlay: comfortable price, lender max, gap sentence, "Why the gap?" trigger
-- [ ] Comfort line label showing buffer dollar amount (HA-10)
-- [ ] "Room to breathe" card, bottom-left, showing leftover amount
+- ~~Build SVG scene: sky gradient, layered hills, house, trees, dashed comfort line~~
+- ~~Implement balloon SVG group with `transform` driven by React state~~
+- ~~Implement smooth altitude animation (exponential follow, tau ≈ 0.35s)~~
+- ~~Map leftover percentage to balloon Y target (three zones per HA-09)~~
+- ~~Respect `prefers-reduced-motion` (HA-12)~~
+- ~~Overlay: comfortable price, lender max, gap sentence, "Why the gap?" trigger~~
+- ~~Comfort line label showing buffer dollar amount (HA-10)~~
+- ~~"Room to breathe" card, bottom-left, showing leftover amount~~
 
 ### Task 8 — "Why the gap?" tooltip
-- [ ] Implement inline expand/collapse on click/tap (HA-13)
-- [ ] Keyboard accessible: Enter/Space toggles, Escape closes
+- [x] Implement inline expand/collapse on click/tap (HA-13)
+- [x] Keyboard accessible: Enter/Space toggles, Escape closes
 
 ### Task 9 — Monthly breakdown
 > Rebuilt in Task 14 in the Figma style (single bar, legend, mortgage insurance note).
-- [ ] Build stacked bar (mortgage, debt, expenses, remaining) using percentage widths
-- [ ] Add PMI as a sub-line under the mortgage row when applicable
-- [ ] Build row list with dot, label, dollar amount, percentage
-- [ ] Animate bar segment widths on change (CSS transition)
-- [ ] Colour "left for life" row: green ≥ 22%, amber 10–21%, red < 10%
+- ~~Build stacked bar (mortgage, debt, expenses, remaining) using percentage widths~~
+- ~~Add PMI as a sub-line under the mortgage row when applicable~~
+- ~~Build row list with dot, label, dollar amount, percentage~~
+- ~~Animate bar segment widths on change (CSS transition)~~
+- ~~Colour "left for life" row: green ≥ 22%, amber 10–21%, red < 10%~~
 
 ### Task 10 — Error and edge case handling
-- [ ] Comfort price ≤ 0: house at zero height, adjusted copy
-- [ ] Lender max < comfort price: adjusted copy, no negative gap shown
-- [ ] FRED fetch failure: "Estimate. FRED is unavailable." with a hollow dot
-- [ ] All optional fields blank: app calculates using $0 defaults
+- [x] Comfort price ≤ 0: house at zero height, adjusted copy
+- [x] Lender max < comfort price: adjusted copy, no negative gap shown
+- [x] FRED fetch failure: "Estimate. FRED is unavailable." with a hollow dot
+- [x] All optional fields blank: app calculates using $0 defaults
 
 ### Task 11 — Responsive layout
 > Superseded by Task 14 (1100px and 600px breakpoints).
-- [ ] Scene height 200px on viewports < 520px
-- [ ] Single-column inputs on mobile
-- [ ] Scene above inputs, no overlap (HA-20)
-- [ ] Test at 390px and 768px
+- ~~Scene height 200px on viewports < 520px~~
+- ~~Single-column inputs on mobile~~
+- ~~Scene above inputs, no overlap (HA-20)~~
+- ~~Test at 390px and 768px~~
 
 ### Task 12 — Polish and deploy
-- [ ] Disclaimer at bottom (HA-14)
-- [ ] Rate source label near scene
-- [ ] Keyboard navigation audit (HA-23)
-- [ ] `README.md`: what it is, API setup, how to run locally, product decisions, what's next
-- [ ] Deploy to Vercel; add live URL to README
+- [x] Disclaimer at bottom (HA-14)
+- [x] Rate source label near scene
+- [x] Keyboard navigation audit (HA-23)
+- [x] `README.md`: what it is, API setup, how to run locally, product decisions, what's next
+- [x] Deploy to Vercel; add live URL to README
 
 ### Task 13 — Tests
-- [ ] Configure Vitest with `vitest.config.ts`; add `"test"` script to `package.json`
-- [ ] Write tests derived from Gherkin acceptance criteria in `src/lib/__tests__/calculator.test.ts` and `api/__tests__/rate.test.ts`
+- [x] Configure Vitest in `vite.config.ts` (node by default, jsdom for component tests); add `"test"` script to `package.json`
+- [x] Write tests derived from Gherkin acceptance criteria in `src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`
 
 **Calculator engine** (`src/lib/__tests__/calculator.test.ts`):
 - `calcMonthlyPayment`: $300,000 at 7% → ~$1,996/mo (within $1)
@@ -804,7 +810,8 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 - [x] API route (9, `api/__tests__/rate.test.ts`): live rate and the FRED URL and key; fallback on network error, error status, non-numeric value, out-of-range value and missing key (FRED not called); second call cached; a fallback is not cached
 - [x] Component tests (16, `src/__tests__/App.test.tsx`, `@testing-library/react` with jsdom, `/api/rate` mocked): home price default, edit and reset, life events leave the default alone; slider range, pairing and value text; the three zones; count badge, "Down from" and Turn all off; tab arrow keys; example values and Clear all; live and estimate rate card and the phone layout; comfort popover open, Escape and focus return; breakdown heading, mortgage insurance row and note, life-event row
 - [x] Zone text moved from `HomePriceCard` into `src/lib/zoneText.ts` and unit tested (8)
-- [ ] Manual check: screenshots at 1280, 800 and 390 wide for comfortable, over-comfort and over-lender states
+- [x] Component tests for the validation, formatting and tooltip Gherkin (12, `src/__tests__/forms.test.tsx`): format on blur, rounding, required and non-numeric errors, optional field, state error; tooltip expand, collapse, focus loss, Enter and Escape; lender-below-comfort copy; zero comfortable price copy; disclaimer and FRED attribution
+- [ ] Manual check: screenshots at 1280, 800 and 390 wide for comfortable, over-comfort and over-lender states (done once at build time; repeat before a release)
 
 ---
 
@@ -844,6 +851,12 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | Figma lender estimate differs from the code (Task 14) | Figma shows $385,000, computed from gross income. The code uses take-home pay as the DTI proxy. User decision: always follow the code. The income hint reads "Context only, not used in the estimate." |
 | Line labels are plain text on top of their lines (Task 14) | User feedback after the live check: boxes with background fills sat too far from their lines and the house covered them. Labels now have no fill, sit directly on their line, and have the top layer in the scene; the rate card is above the house. |
 | Calculator logic unchanged (Task 14) | Only additions: `evaluatePrice`, `calcBreakdown`, `sceneGeometry`. User decision: always follow the code for dollar amounts. |
+| Steering files added in `.kiro/steering/` (wrap-up) | Product rules, technical rules and file map so any later session starts with the same context. Drafted from this decisions table and the spec. |
+| Spec and tests aligned with the build (wrap-up) | Audit found three gaps in the code, now fixed: state required error, "Why the gap?" closing on focus loss, and the "may not be affordable" copy at a $0 comfortable price. Each has a test. |
+| Breakpoints 1100px and 600px (Task 14) | Stack below 1100px; phone sizes below 600px. |
+| WCAG AA fixes (2026-12-24) | Warn, ok and placeholder colours darkened after an audit; colour pairs now checked by a test. |
+| Yard illustration left out (Task 14) | User decision. |
+| Stopping point and roadmap (wrap-up) | User time-boxed this version. What is left, and what comes next, is in `docs/ai-collaboration/decisions.md` under "Where I stopped". |
 | Life events redesigned as illustrated cards with checkboxes (Task 14) | User-supplied SVG illustrations per event. Checkboxes replace chip-style toggles for clearer on/off state. Active rows highlighted. |
 
 ---
@@ -941,3 +954,9 @@ Font: Figtree 400/500/600, self-hosted. Corners square except thumb (24px), esti
 6. Right panel: tabs, budget form, life events
 7. Phone and 600–1099px layouts
 8. Contrast re-check, keyboard pass, screenshots at 1280, 800 and 390
+
+---
+
+## Roadmap
+
+The user time-boxed this version. What was left undone and what comes next is in `docs/ai-collaboration/decisions.md` under "Where I stopped and what comes next".
