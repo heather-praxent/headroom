@@ -9,6 +9,8 @@ import { ComfortPopover } from './components/ComfortPopover'
 import { InputForm } from './components/InputForm'
 import { LifeEvents } from './components/LifeEvents'
 import { RightPanel } from './components/RightPanel'
+import { Breakdown } from './components/Breakdown'
+import { calcBreakdown } from './lib/breakdown'
 import { formatRate, isLive, type RateSource } from './components/RateStatus'
 import { getStateData, STATE_OPTIONS } from './data/stateLookup'
 import {
@@ -113,6 +115,7 @@ export default function App() {
 
   const sliderMax = lender ? Math.max(1000, Math.round((lender.lenderPrice * 1.3) / 1000) * 1000) : 0
   const check = evaluatePrice(price, parsed, events)
+  const breakdown = comfort && lender ? calcBreakdown(price, parsed, events) : null
 
   let zone: ComfortZone = 'comfortable'
   if (comfort && lender) {
@@ -230,6 +233,8 @@ export default function App() {
             ) : null
           }
         />
+
+        {breakdown && <Breakdown result={breakdown} downPayment={parsed.downPayment} />}
       </main>
 
       <Hatch />
