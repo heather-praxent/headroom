@@ -47,6 +47,7 @@ These were explicit calls made by the user during spec review, visual design, an
 | 2026-12-24 | Over the lender maximum keeps the dotted outline, fully rust, zone text "Too far" | User decision |
 | 2026-12-24 | Rate card live state shows the API percentage with a filled dot | User decision |
 | 2026-12-24 | Yard illustration left out | User decision |
+| 2026-12-24 | Line labels are plain text on top of their lines, above the house | User feedback after the live check: boxes with fills sat too far from their lines and the house covered them. No fill; one line each |
 
 ---
 

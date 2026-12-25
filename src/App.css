@@ -85,6 +85,7 @@ p, h1, h2, dl, dd { margin: 0; }
   grid-area: 1 / 1 / 2 / 3;
   position: relative;
   overflow: hidden;
+  isolation: isolate;   /* layers inside the scene never leak above the panels */
   background: url('./assets/ground.svg') center bottom / cover no-repeat, var(--bg);
 }
 
@@ -111,7 +112,7 @@ p, h1, h2, dl, dd { margin: 0; }
 /* ── Scene art ───────────────────────────────────────────── */
 .scene-art { position: absolute; inset: 0; }
 
-.rate-slot { position: absolute; top: 18px; left: 46%; width: 254px; }
+.rate-slot { position: absolute; z-index: 4; top: 18px; left: 46%; width: 254px; }
 
 .rate-card {
   background: var(--panel);
@@ -139,38 +140,34 @@ p, h1, h2, dl, dd { margin: 0; }
 .line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--ink); transition: bottom 0.2s ease; }
 .line--lender { border-top-style: dashed; }
 
+/* Labels are plain text, no box: they sit on top of their own line and above the house. */
 .line__label {
   position: absolute;
+  z-index: 3;            /* above the lines and the growing house */
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 44px;
-  padding: 4px 10px;
-  background: var(--bg);
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+  background: none;
   border: 0;
   text-align: left;
+  white-space: nowrap;
   cursor: default;
-  left: 14px;
-  top: 9px;
+  bottom: 1px;           /* directly on top of its line */
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg);
 }
-.line__label.is-above { top: auto; bottom: 7px; }
-.line__label--lender.is-close { left: auto; right: 406px; align-items: flex-end; text-align: right; }
+.line__label--lender { right: 406px; }   /* right edge of the scene, left of the tab panel */
+.line__label--comfort { left: 14px; cursor: pointer; position: absolute; }
+.line__label--comfort.is-right { left: 58%; }
+.line__label--comfort.is-under { bottom: auto; top: 1px; }   /* lines almost touch: label drops under its line */
+.line__label--comfort::after { content: ''; position: absolute; inset: -14px -8px -6px; }   /* 44px tap target */
+.line__label--comfort.is-open .line__title { text-decoration: underline; }
 .line__title { display: flex; align-items: center; gap: 7px; font-size: 0.875rem; line-height: 1.125rem; font-weight: 600; }
 .line__sub { font-size: 0.8125rem; line-height: 1.125rem; color: var(--text-2); }
 
-.line__label--comfort { cursor: pointer; }
-.line__label--comfort.is-open { background: var(--field); }
-.line__label--comfort.is-chip {
-  top: 9px; bottom: auto;
-  left: 58%;
-  min-height: 32px;
-  background: var(--panel);
-  border: 1px solid var(--ink);
-}
-
 .house {
   position: absolute;
+  z-index: 1;
   left: 48%;
   transform: translateX(-50%);
   transition: height 0.2s ease, width 0.2s ease;
@@ -428,10 +425,8 @@ p, h1, h2, dl, dd { margin: 0; }
   .card { width: 100%; padding: 20px 16px 22px; border-right: 0; }
   .card--popover { min-height: 290px; }
   .rate-slot { left: auto; right: 14px; }
-  .line__label { left: auto; right: 14px; align-items: flex-end; text-align: right; }
-  .line__label.is-chip { left: auto; right: 14px; }
-  .line__label--lender { top: auto; bottom: 7px; }
-  .line__label--lender.is-close { top: 9px; bottom: auto; left: 14px; right: auto; align-items: flex-start; text-align: left; }
+  .line__label--lender { left: 14px; right: auto; }
+  .line__label--comfort, .line__label--comfort.is-right { left: auto; right: 14px; }
   .house { left: 40%; }
 }
 
