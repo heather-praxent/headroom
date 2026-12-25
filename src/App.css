@@ -85,6 +85,7 @@ p, h1, h2, dl, dd { margin: 0; }
   grid-area: 1 / 1 / 2 / 3;
   position: relative;
   overflow: hidden;
+  isolation: isolate;   /* layers inside the scene never leak above the panels */
   background: url('./assets/ground.svg') center bottom / cover no-repeat, var(--bg);
 }
 
@@ -111,7 +112,7 @@ p, h1, h2, dl, dd { margin: 0; }
 /* ── Scene art ───────────────────────────────────────────── */
 .scene-art { position: absolute; inset: 0; }
 
-.rate-slot { position: absolute; top: 18px; left: 46%; width: 254px; }
+.rate-slot { position: absolute; z-index: 4; top: 18px; left: 46%; width: 254px; }
 
 .rate-card {
   background: var(--panel);
@@ -141,10 +142,11 @@ p, h1, h2, dl, dd { margin: 0; }
 
 .line__label {
   position: absolute;
+  z-index: 3;            /* always on top of the lines and the growing house */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 44px;
   padding: 4px 10px;
   background: var(--bg);
@@ -152,9 +154,9 @@ p, h1, h2, dl, dd { margin: 0; }
   text-align: left;
   cursor: default;
   left: 14px;
-  top: 9px;
+  top: 0;                /* just under its line */
 }
-.line__label.is-above { top: auto; bottom: 7px; }
+.line__label.is-above { top: auto; bottom: 1px; justify-content: flex-end; }   /* just over its line */
 .line__label--lender.is-close { left: auto; right: 406px; align-items: flex-end; text-align: right; }
 .line__title { display: flex; align-items: center; gap: 7px; font-size: 0.875rem; line-height: 1.125rem; font-weight: 600; }
 .line__sub { font-size: 0.8125rem; line-height: 1.125rem; color: var(--text-2); }
@@ -162,7 +164,7 @@ p, h1, h2, dl, dd { margin: 0; }
 .line__label--comfort { cursor: pointer; }
 .line__label--comfort.is-open { background: var(--field); }
 .line__label--comfort.is-chip {
-  top: 9px; bottom: auto;
+  top: 0; bottom: auto;
   left: 58%;
   min-height: 32px;
   background: var(--panel);
@@ -171,6 +173,7 @@ p, h1, h2, dl, dd { margin: 0; }
 
 .house {
   position: absolute;
+  z-index: 1;
   left: 48%;
   transform: translateX(-50%);
   transition: height 0.2s ease, width 0.2s ease;
@@ -430,8 +433,8 @@ p, h1, h2, dl, dd { margin: 0; }
   .rate-slot { left: auto; right: 14px; }
   .line__label { left: auto; right: 14px; align-items: flex-end; text-align: right; }
   .line__label.is-chip { left: auto; right: 14px; }
-  .line__label--lender { top: auto; bottom: 7px; }
-  .line__label--lender.is-close { top: 9px; bottom: auto; left: 14px; right: auto; align-items: flex-start; text-align: left; }
+  .line__label--lender { top: auto; bottom: 1px; justify-content: flex-end; }
+  .line__label--lender.is-close { top: 0; bottom: auto; justify-content: flex-start; left: 14px; right: auto; align-items: flex-start; text-align: left; }
   .house { left: 40%; }
 }
 
