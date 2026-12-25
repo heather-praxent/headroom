@@ -36,12 +36,23 @@ These were explicit calls made by the user during spec review, visual design, an
 | 2026-12-23 | Vitest for tests, derived from Gherkin scenarios | User confirmed; natural fit with Vite toolchain |
 | 2026-12-23 | FRED API attribution disclaimer added to footer | Required by FRED API Terms of Use |
 | 2026-12-23 | Responsive breakpoint at 600px | Broader than original 520px spec; correct behaviour confirmed |
+| 2026-12-24 | WCAG AA fixes: warn, ok and placeholder colours darkened | Three pairs failed AA; fixed and merged in PR #7. Colour pairs now checked by a Vitest test |
+| 2026-12-24 | Task 14: house replaces balloon, built from Figma frames | Housing imagery fits the product; height proportional to price, lender line fixed, dotted outline above the comfort line, rust past the lender maximum |
+| 2026-12-24 | Slider 0 to 1.3 times lender maximum | Matches the Figma slider range |
+| 2026-12-24 | Breakpoints 1100px and 600px | Stack below 1100px; phone sizes below 600px |
+| 2026-12-24 | Home price default is the no-events comfortable price | Life events then show what happens to the home being considered |
+| 2026-12-24 | Breakdown restored in Figma style | Keeps HA-07a and HA-08 met |
+| 2026-12-24 | Always follow the code for dollar amounts | Figma example showed a $385,000 lender price from gross income; the code uses take-home. Income hint now reads "Context only, not used in the estimate." |
+| 2026-12-24 | Calculator logic unchanged | Only new pure helpers added: `evaluatePrice`, `calcBreakdown`, `sceneGeometry` |
+| 2026-12-24 | Over the lender maximum keeps the dotted outline, fully rust, zone text "Too far" | User decision |
+| 2026-12-24 | Rate card live state shows the API percentage with a filled dot | User decision |
+| 2026-12-24 | Yard illustration left out | User decision |
 
 ---
 
 ## Backlog / Design Ideas
 
-**Pre-filled default values on load** *(logged 2026-12-23, not yet implemented)*
+**Pre-filled default values on load** *(logged 2026-12-23, implemented 2026-12-24 in Task 14 with the Figma example: Texas, $6,400 take-home, $40,000 down, $320 debt, $2,700 expenses, $98,000 income)*
 Pre-populate the input form with realistic median US values so users see a working result immediately rather than a blank form. Reduces first-load overwhelm — it's easier to adjust a number than to face an empty field. Suggested defaults: take-home ~$5,000, state TX, debt $300, down payment $40,000, expenses $1,500.
 
 **Closing costs reduce effective down payment (Option A)** *(logged 2026-12-23, not yet implemented)*
