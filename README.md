@@ -9,20 +9,22 @@ A single-page US housing affordability calculator that shows you two numbers: th
 ## What it does
 
 - **Two numbers, one gap.** Your comfortable price vs. the lender's max, with a plain explanation of why they differ.
-- **Hot air balloon visual.** Balloon altitude maps to your financial comfort zone — flying high when you have room, sinking toward the treeline as your budget tightens.
-- **Life event toggles.** See what happens to your budget if taxes go up, a repair bill lands, or you work fewer hours.
-- **Monthly breakdown.** A stacked bar showing exactly where your take-home pay goes: mortgage, debt, expenses, life events, and what's left.
-- **PMI included.** If your down payment is below 20% of the home price, PMI is calculated and shown as a line item, with a note that it drops off at 20% equity.
-- **Live mortgage rate.** Fetched weekly from the FRED API (St. Louis Fed). Falls back to a cached value, then a hardcoded fallback if the API is unreachable.
+- **House that grows with the price.** Height is proportional to the home price you are considering. Below the comfort line the house is solid. Above it, a dotted outline shows how far past comfortable you are, shading from ink to rust toward the lender maximum.
+- **Home price slider.** Type, slide, or drag the roof. The zone text says "Room to breathe", "Getting tight" or "Too far", with the monthly cost and what is left.
+- **Life event toggles.** Four illustrated switches. See what happens to your comfortable price if taxes go up, a repair bill lands, the car breaks down, or you work fewer hours.
+- **Monthly breakdown.** A stacked bar and legend showing where your take-home pay goes: mortgage, property tax, home insurance, mortgage insurance, debt, living expenses, life events, and what is left over.
+- **Mortgage insurance (PMI) included.** If your down payment is below 20% of the home price, PMI is calculated and shown as a row in the breakdown, with a note that it drops off at 20% equity.
+- **Live mortgage rate.** Fetched weekly from the FRED API (St. Louis Fed). The rate card shows the number with a filled dot and "Live from FRED." Falls back to a cached value, then a hardcoded 7% shown as "Estimate. FRED is unavailable."
+- **Example budget.** The form starts filled with an example (Texas, $6,400 take-home). "Clear all" empties it.
 
 ---
 
 ## Stack
 
 - **Vite + React + TypeScript**
-- **Plain CSS** — no UI library
+- **Plain CSS** — no UI library. Figtree font via `@fontsource/figtree`.
 - **Vercel** — static site + one serverless function (`/api/rate`) for the FRED fetch
-- **Vitest** — unit tests for all calculator logic
+- **Vitest** + React Testing Library + jsdom — unit and component tests
 
 ---
 
@@ -31,21 +33,34 @@ A single-page US housing affordability calculator that shows you two numbers: th
 ```
 headroom/
 ├── api/
-│   └── rate.ts              # Vercel serverless function — FRED rate fetch
+│   └── rate.ts               # Vercel serverless function — FRED rate fetch
 ├── src/
 │   ├── components/
-│   │   ├── Scene.tsx         # Hot air balloon visual with animated zones
+│   │   ├── Header.tsx        # Logo, tagline, phone rate
+│   │   ├── Hatch.tsx         # Hatch stripe between frames
+│   │   ├── RateCard.tsx      # Rate, property tax, insurance (live or estimate)
+│   │   ├── SceneArt.tsx      # Lines, labels, solid and dotted house
+│   │   ├── HeroBlock.tsx     # Comfortable price and gap sentence
 │   │   ├── GapTooltip.tsx    # "Why the gap?" expandable explanation
-│   │   ├── InputForm.tsx     # Financial inputs with currency formatting
+│   │   ├── HomePriceCard.tsx # Price input, slider, zone text
+│   │   ├── ComfortPopover.tsx# "What's the comfort line?" card
+│   │   ├── RightPanel.tsx    # Tabs
+│   │   ├── InputForm.tsx     # Example budget form
 │   │   ├── CurrencyInput.tsx # Reusable currency field (whole dollars, aria)
-│   │   ├── LifeEventChips.tsx# Toggleable life event scenario chips
-│   │   └── Breakdown.tsx     # Monthly budget stacked bar + row list
+│   │   ├── LifeEvents.tsx    # Four illustrated life event switches
+│   │   └── Breakdown.tsx     # Stacked bar, legend, mortgage insurance note
 │   ├── lib/
 │   │   ├── calculator.ts     # All loan math (pure functions)
-│   │   └── __tests__/
-│   │       └── calculator.test.ts  # 25 unit tests
+│   │   ├── breakdown.ts      # Monthly split of take-home pay
+│   │   ├── sceneGeometry.ts  # Price to height mapping for the scene
+│   │   ├── zoneText.ts       # Zone titles, sentences and selection
+│   │   ├── format.ts, hooks.ts
+│   │   └── __tests__/        # calculator, sceneGeometry, breakdown, zoneText, contrast
+│   ├── __tests__/App.test.tsx # Component tests
+│   ├── test/setup.ts         # jsdom setup for component tests
 │   ├── data/
 │   │   └── stateLookup.ts    # State property tax + insurance averages
+│   ├── assets/               # House, ground, event illustrations, hatch tile
 │   ├── types.ts
 │   ├── App.tsx
 │   └── App.css
@@ -107,8 +122,8 @@ Applies when down payment < 20% of home price. Rate: 0.85% of loan amount per ye
 | Event | Impact |
 |---|---|
 | Taxes & insurance increase | +$140/mo to housing cost |
-| Unexpected home repair | +$200/mo to expenses |
-| Car repair bill | +$180/mo to expenses |
+| The house needs a repair | +$200/mo to expenses |
+| The car breaks down | +$180/mo to expenses |
 | Fewer work hours (−20%) | Take-home reduced by 20% |
 
 ### State data
@@ -123,11 +138,11 @@ Stored as a static lookup table in `src/data/stateLookup.ts`. National averages 
 ## Spec and test coverage
 
 The full product spec lives in `.kiro/specs/headroom.md` and includes:
-- 23 requirements in EARS format
+- 30 requirements in EARS format
 - Gherkin acceptance criteria for all major behaviors
 - Product decisions log documenting every significant call made during design
 
-The Vitest suite (`src/lib/__tests__/calculator.test.ts`) covers:
+The Vitest suite (`src/lib/__tests__/`, `src/__tests__/` and `api/__tests__/`, 103 tests) covers:
 - Monthly payment calculation
 - Home price solver (binary search)
 - PMI threshold (above and below 20%)
@@ -135,6 +150,16 @@ The Vitest suite (`src/lib/__tests__/calculator.test.ts`) covers:
 - Lender max calculation
 - All four life event types individually and combined
 - Edge cases: zero inputs, negative leftover, comfort > lender
+- Price check at any home price (`evaluatePrice`)
+- Scene geometry: house height, comfort line, dotted part, top cap
+- Breakdown: parts add up, mortgage insurance only under 20% down, life event row
+- WCAG AA contrast for every colour pair the UI uses
+
+- The `/api/rate` route: live, cached and every fallback path
+- The app as a user sees it (React Testing Library): home price and reset, slider, the three zones, life events and badge, tabs, popover, rate card, breakdown
+- Zone text and zone selection
+
+Not covered: real layout and visual checks. Those are manual (screenshots at 1280, 800 and 390 wide).
 
 ---
 

@@ -369,3 +369,24 @@ describe('getStateData — state lookup', () => {
     }
   })
 })
+
+import { evaluatePrice } from '../calculator'
+
+describe('evaluatePrice', () => {
+  const inputs = { takeHome: 6400, debt: 320, expenses: 2700, downPayment: 40000, annualRate: 0.07, stateCode: 'TX' }
+
+  it('agrees with calcComfort at the comfortable price', () => {
+    const c = calcComfort(inputs)
+    const p = evaluatePrice(c.comfortPrice, inputs)
+    expect(p.monthlyHousing).toBeCloseTo(c.monthlyHousing, 5)
+    expect(p.leftover).toBeCloseTo(c.leftover, 5)
+    expect(p.shortfall).toBeLessThan(1)
+  })
+
+  it('reports a shortfall above the comfortable price', () => {
+    const c = calcComfort(inputs)
+    const p = evaluatePrice(c.comfortPrice + 80000, inputs)
+    expect(p.shortfall).toBeGreaterThan(0)
+    expect(p.buffer).toBe(1280)
+  })
+})

@@ -7,6 +7,8 @@ interface CurrencyInputProps {
   placeholder?: string
   required?: boolean
   hint?: string
+  className?: string
+  muted?: boolean
 }
 
 function formatDollar(raw: string): string {
@@ -29,6 +31,8 @@ export function CurrencyInput({
   placeholder,
   required = false,
   hint,
+  className,
+  muted = false,
 }: CurrencyInputProps) {
   const id = useId()
   const errorId = `${id}-error`
@@ -54,7 +58,7 @@ export function CurrencyInput({
   }
 
   return (
-    <div className={`field${error ? ' field--error' : ''}`}>
+    <div className={`field${error ? ' field--error' : ''}${className ? ' ' + className : ''}`}>
       <label htmlFor={id} className="field__label">
         {label}
         {required && <span className="field__required" aria-hidden="true"> *</span>}
@@ -63,7 +67,7 @@ export function CurrencyInput({
         id={id}
         type="text"
         inputMode="numeric"
-        className="field__input"
+        className={`field__input${muted ? ' field__input--muted' : ''}`}
         value={focused ? value.replace(/[$,]/g, '') : value}
         placeholder={placeholder}
         required={required}
