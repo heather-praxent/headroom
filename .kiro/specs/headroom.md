@@ -37,7 +37,7 @@
 
 **HA-09** The system shall display a house in a scene. The house's height above the ground shall be proportional to the home price being considered (HA-24). The part of the house below the comfort line shall be drawn solid. When the price is above the comfortable price, the part above the comfort line shall be drawn as a dotted outline that blends from ink to rust as the price moves from the comfortable price to the lender maximum, and stays fully rust above the lender maximum. The house shall stop growing when its roof reaches the top of the scene.
 
-**HA-10** The system shall display a solid comfort line and a dashed lender line across the scene. The lender line sits at a fixed height and sets the scale for every height in the scene. The comfort line sits at the comfortable price. The system shall label the comfort line "Keep $X a month free", where $X is the 20% take-home buffer, and the lender line with the lender maximum. Each label shall sit directly against its own line: the comfort label just above the solid line, the lender label just under the dashed line. Both labels shall be drawn on top of the lines and the house, however large the house grows, and the rate card shall be drawn on top of the house. When two labels would overlap each other or the home price card, the system shall move one aside.
+**HA-10** The system shall display a solid comfort line and a dashed lender line across the scene. The lender line sits at a fixed height and sets the scale for every height in the scene. The comfort line sits at the comfortable price. The system shall label the comfort line "Keep $X a month free", where $X is the 20% take-home buffer, and the lender line with the lender maximum. Each label shall be plain text with no box or background fill, sitting directly on top of its own line: the comfort label above the solid line, the lender label above the dashed line. At 1100px and wider the lender label is right-aligned at the right edge of the scene and the comfort label is left-aligned; below 1100px the lender label is on the left and the comfort label on the right. Both labels shall be drawn on top of the lines and the house, however large the house grows, and the rate card shall be drawn on top of the house. When the comfort label would run into the home price card, the system shall move it to the right of the house. When the two lines are less than 24px apart, the system shall put the comfort label under its line.
 
 **HA-11** The system shall provide four life-event presets, shown as illustrated switch rows, with a count badge on their tab. When a preset is activated, the system shall apply its impact to the calculation immediately:
 - Taxes & insurance increase: add $140/mo to monthly housing cost
@@ -372,20 +372,27 @@ Feature: House scene
     When the scene renders
     Then the roof shall stop at the top of the scene
 
-  Scenario: Labels sit against their lines
+  Scenario: Labels are plain text on top of their lines
     When the scene renders
     Then the comfort label shall sit directly above the solid comfort line
-    And the lender label shall sit directly under the dashed lender line
+    And the lender label shall sit directly above the dashed lender line
+    And neither label shall have a box or background fill
 
   Scenario: Labels stay on top as the house grows
     Given the home price is raised until the house reaches the lender line
     When the scene renders
     Then the comfort label and the lender label shall be drawn on top of the house and the lines
 
-  Scenario: Close lines keep readable labels
-    Given the comfort line and the lender line are less than about 100px apart
+  Scenario: Labels stay on opposite sides
+    Given the comfort line and the lender line are close together
     When the scene renders
-    Then the lender label shall move aside so no labels overlap
+    Then the lender label shall be on one side of the scene and the comfort label on the other
+    And no labels shall overlap
+
+  Scenario: Lines that almost touch
+    Given the two lines are less than 24px apart
+    When the scene renders
+    Then the comfort label shall sit under the solid line
 
   Scenario: Reduced motion skips animation
     Given the user has prefers-reduced-motion enabled
@@ -835,7 +842,7 @@ Expands inline on click/tap or Enter/Space. Collapses on second activation, focu
 | Rate shown as live number or estimate (Task 14) | User decision: live state shows the percentage returned by the API with a filled dot. |
 | Example values prefilled on load (Task 14) | Implements the earlier backlog item using the Figma example. "Clear all" empties the form. |
 | Figma lender estimate differs from the code (Task 14) | Figma shows $385,000, computed from gross income. The code uses take-home pay as the DTI proxy. User decision: always follow the code. The income hint reads "Context only, not used in the estimate." |
-| Line labels hug their lines and sit above the house (Task 14) | User feedback after the live check: labels were too far from their lines and the house covered them as it grew. Labels now touch their line and have the top layer in the scene; the rate card is above the house. |
+| Line labels are plain text on top of their lines (Task 14) | User feedback after the live check: boxes with background fills sat too far from their lines and the house covered them. Labels now have no fill, sit directly on their line, and have the top layer in the scene; the rate card is above the house. |
 | Calculator logic unchanged (Task 14) | Only additions: `evaluatePrice`, `calcBreakdown`, `sceneGeometry`. User decision: always follow the code for dollar amounts. |
 | Life events redesigned as illustrated cards with checkboxes (Task 14) | User-supplied SVG illustrations per event. Checkboxes replace chip-style toggles for clearer on/off state. Active rows highlighted. |
 
@@ -879,8 +886,8 @@ Font: Figtree 400/500/600, self-hosted. Corners square except thumb (24px), esti
 - [x] House stops at the very top of the scene if the price would push it higher (typed prices above slider max). Rate card sits in front of the house.
 - [x] Below the comfort line the house is solid. Above it, the same house is a dotted outline with `rgba(241,238,232,.6)` fill.
 - [x] Dotted outline blends ink to rust: t = clamp((price − comfort) ÷ (lender − comfort), 0, 1); ink opacity 1 − t, rust opacity t. Past the lender price it is fully rust and still dotted. At or under comfort there is no dotted part.
-- [x] Lender line: dashed 1px ink, full width. Label directly under it ("A lender might approve\*" and the lender price), 44px min height, drawn on top of the house and lines.
-- [x] Comfort line: solid 1px ink, full width. Label button directly above it, drawn on top of the house and lines (info icon, "Comfort line", "Keep $X a month free"), 44px min height. If it would overlap the home price card or the house, it moves right of the house as a 32px bordered chip. `--field` fill while its popover is open.
+- [x] Lender line: dashed 1px ink, full width. Plain text label directly on top of it, one line ("A lender might approve\*" and the lender price), drawn on top of the house and lines.
+- [x] Comfort line: solid 1px ink, full width. Plain text label button directly on top of it, one line (info icon, "Comfort line", "Keep $X a month free"), drawn on top of the house and lines, with a 44px tap area. If it would overlap the home price card or the house, it moves right of the house as a 32px bordered chip. `--field` fill while its popover is open.
 - [x] Pure helper `sceneGeometry(price, comfort, lender, sceneHeight)` returns line heights, house scale, cap flag, blend amount. Unit tested. Calculator untouched.
 
 **Desktop frame (≥ 1100px):**
