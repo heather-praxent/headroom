@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { CurrencyInput } from './CurrencyInput'
 import { STATE_OPTIONS } from '../data/stateLookup'
 import type { AppInputs } from '../types'
@@ -11,6 +11,9 @@ interface InputFormProps {
 
 export function InputForm({ inputs, onChange, onClear }: InputFormProps) {
   const stateId = useId()
+  const stateErrorId = `${stateId}-error`
+  const [stateTouched, setStateTouched] = useState(false)
+  const stateError = stateTouched && inputs.stateCode === ''
 
   return (
     <section className="budget" aria-label="Your financial details">
@@ -32,7 +35,7 @@ export function InputForm({ inputs, onChange, onClear }: InputFormProps) {
         />
 
         <div className="budget__pair">
-          <div className="field">
+          <div className={`field${stateError ? ' field--error' : ''}`}>
             <label htmlFor={stateId} className="field__label">
               State <span className="field__required" aria-hidden="true"> *</span>
             </label>
@@ -42,12 +45,18 @@ export function InputForm({ inputs, onChange, onClear }: InputFormProps) {
               value={inputs.stateCode}
               onChange={e => onChange('stateCode', e.target.value)}
               aria-required="true"
+              aria-invalid={stateError ? 'true' : undefined}
+              aria-describedby={stateError ? stateErrorId : undefined}
+              onBlur={() => setStateTouched(true)}
             >
               <option value="">Select…</option>
               {STATE_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
+            {stateError && (
+              <span id={stateErrorId} className="field__error" role="alert">Please select a state</span>
+            )}
           </div>
 
           <CurrencyInput

@@ -13,6 +13,9 @@ export function HeroBlock({ comfortPrice, lenderPrice }: HeroBlockProps) {
         <>
           <p className="hero__intro">In this example, you could comfortably buy up to</p>
           <p className="hero__price">{fmt(comfortPrice)}</p>
+          {comfortPrice === 0 && (
+            <p className="hero__note">With your current expenses, buying may not be affordable right now.</p>
+          )}
           {lenderPrice !== null && (
             <GapTooltip comfortPrice={comfortPrice} lenderPrice={lenderPrice} />
           )}

@@ -17,6 +17,10 @@ export function GapTooltip({ comfortPrice, lenderPrice }: GapTooltipProps) {
 
   function toggle() { setOpen(o => !o) }
 
+  function handleBlur(e: React.FocusEvent) {
+    if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
+  }
+
   function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === 'Escape' && open) {
       setOpen(false)
@@ -35,7 +39,7 @@ export function GapTooltip({ comfortPrice, lenderPrice }: GapTooltipProps) {
   }
 
   return (
-    <div className="gap-wrap" onKeyDown={handleKeyDown}>
+    <div className="gap-wrap" onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <p className="gap-text">
         A lender might approve {fmt(lenderPrice)}.
         <a href="#lender-note" className="gap-star" aria-label="Note about the lender estimate">*</a>{' '}
